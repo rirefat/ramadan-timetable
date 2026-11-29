@@ -13,7 +13,15 @@ const MagfiratSection: React.FC<SectionProps> = ({ scheduleData }) => {
 
   return (
     <div className='main-div'>
-      <h2 className='section-title'>10 Days Of Magfirat</h2>
+      <div className="section-header-wrap">
+        <div className="section-title-box">
+          <h2 className='section-title'>10 Days Of Magfirat</h2>
+          <span className="section-arabic-calligraphy" dir="rtl" lang="ar">
+            عَشْرَةُ الْمَغْفِرَةِ
+          </span>
+        </div>
+        <span className="section-ashra-badge">2nd Ashra • Days 11–20</span>
+      </div>
       <div className="schedule-table-wrap">
         <div className="headings">
           <h3 className="col-roza">

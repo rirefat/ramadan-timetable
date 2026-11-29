@@ -17,6 +17,20 @@ const DoaSection: React.FC<DoaSectionProps> = ({ doaData }) => {
 
   return (
     <div className="doa-container">
+      {/* Minimal Islamic Header */}
+      <div className="doa-section-header">
+        <div className="doa-header-left">
+          <span className="doa-arabic-calligraphy" dir="rtl" lang="ar">
+            أَدْعِيَةُ الصِّيَامِ
+          </span>
+          <h2 className="doa-title-text">Supplications & Duas</h2>
+        </div>
+        <span className="doa-header-pill">
+          <span className="pill-star">۞</span>
+          <span>Daily Ramadan Prayers</span>
+        </span>
+      </div>
+
       {/* Category Pills for quick access */}
       <div className="doa-nav">
         <button

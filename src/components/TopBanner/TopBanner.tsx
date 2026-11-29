@@ -2,11 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { BsFillMoonStarsFill } from 'react-icons/bs';
-import { RiErrorWarningFill } from 'react-icons/ri';
 import { ScheduleItem } from '@/types';
-import { useLocation } from '@/context/LocationContext';
 import CelestialCanvas from '@/components/Animations/CelestialCanvas';
-import IslamicCalligraphyBadge from '@/components/IslamicCalligraphy/IslamicCalligraphyBadge';
 import CardSpotlightTilt from '@/components/Animations/CardSpotlightTilt';
 
 interface TopBannerProps {
@@ -14,7 +11,6 @@ interface TopBannerProps {
 }
 
 const TopBanner: React.FC<TopBannerProps> = ({ scheduleData }) => {
-  const { currentDistrict } = useLocation();
   const [time, setTime] = useState('');
   const [day, setDay] = useState('');
   const [date, setDate] = useState<number | string>('');
@@ -54,48 +50,93 @@ const TopBanner: React.FC<TopBannerProps> = ({ scheduleData }) => {
            singleData.shortDate === now.toLocaleDateString();
   });
 
-  const ramadanSerial = today[0]?.serial;
-  const sehri = today[0]?.sehri;
-  const fajar = today[0]?.fajar;
-  const ifter = today[0]?.ifter;
+  const isTodayInRamadan = today.length > 0;
+  const activeItem = isTodayInRamadan ? today[0] : scheduleData[0];
+
+  const ramadanSerial = activeItem?.serial || 1;
+  const sehri = activeItem?.sehri || '5:12 AM';
+  const fajar = activeItem?.fajar || '5:13 AM';
+  const ifter = activeItem?.ifter || '5:58 PM';
+  const displayDate = isTodayInRamadan ? `${date} ${month} ${year}` : (activeItem?.date || '19 February 2026');
+  const displayDay = isTodayInRamadan ? day : (activeItem?.day || 'Thursday');
 
   return (
     <div className='top-banner'>
       {/* Background Interactive Celestial Canvas & Stardust Chaser */}
       <CelestialCanvas />
+      {/* Ambient Calligraphic Watermark Texture */}
+      <div className="banner-calligraphy-texture" aria-hidden="true" />
 
       <div className="top-left">
         <div className="current-time-section">
           <h4 className='current-time'>{time}</h4>
           <img src="/img/2-red-dot.gif" alt="" />
         </div>
-        <h1>Ramadan Kareem</h1>
+        <div className="hero-calligraphy-wrap">
+          <span className="hero-calligraphy-arabic" dir="rtl" lang="ar">
+            رَمَضَانُ كَرِيمْ
+          </span>
+          <h1>Ramadan Kareem</h1>
+        </div>
         <h3>SAHRI AND IFTER TIME SCHEDULE</h3>
         <p>"O you who have believed, decreed upon you is fasting as it was decreed upon those before you that you may become righteous" <strong>-- Surat Al-Baqarah 2:183</strong></p>
-
-        {/* Islamic Calligraphic Showcase */}
-        <div className="banner-calligraphy-wrapper">
-          <IslamicCalligraphyBadge />
-        </div>
       </div>
 
-      <div className="top-right">
-        <h1>Today's Schedule</h1>
-        <div className="main">
-          <CardSpotlightTilt className="today">
-            <h2>{ramadanSerial ? ramadanSerial : <BsFillMoonStarsFill />}</h2>
-            <h3>Ramadan</h3>
-            <p>{date} {month} {year}</p>
-            <p>{day}</p>
-          </CardSpotlightTilt>
-
-          <CardSpotlightTilt className="todays-schedule">
-            <p>Sehri - <span className="time">{sehri ? sehri : <RiErrorWarningFill />}</span></p>
-            <p>Fajar - <span className="time sunrise-time">{fajar ? fajar : <RiErrorWarningFill />}</span></p>
-            <p>Iftar - <span className="time">{ifter ? ifter : <RiErrorWarningFill />}</span></p>
-          </CardSpotlightTilt>
+      {/* Unified, Clean & Minimal Today's Schedule Card */}
+      <CardSpotlightTilt className="top-right-card" maxTilt={4} spotlightColor="rgba(106, 116, 201, 0.12)">
+        {/* Card Header: Title & Status Badge */}
+        <div className="schedule-card-header">
+          <div className="schedule-card-title-group">
+            <span className="schedule-card-subtitle" dir="rtl" lang="ar">
+              جَدْوَلُ الْيَوْمِ
+            </span>
+            <h2 className="schedule-card-title">Today's Schedule</h2>
+          </div>
+          <span className={`schedule-status-badge ${isTodayInRamadan ? 'active' : 'preview'}`}>
+            <span className="status-dot" />
+            <span>{isTodayInRamadan ? `Ramadan ${ramadanSerial}` : 'Day 1 Preview'}</span>
+          </span>
         </div>
-      </div>
+
+        {/* Date Row */}
+        <div className="schedule-date-row">
+          <div className="date-info">
+            <span className="date-main">{displayDate}</span>
+            <span className="date-day">• {displayDay}</span>
+          </div>
+          <div className="ramadan-day-badge">
+            <BsFillMoonStarsFill size={11} className="moon-star-icon" />
+            <span>Day {ramadanSerial}</span>
+          </div>
+        </div>
+
+        {/* Timings List */}
+        <div className="schedule-timings-grid">
+          <div className="timing-slot slot-sehri">
+            <div className="slot-label-group">
+              <span className="slot-indicator dot-sehri" />
+              <span className="slot-name">Sehri Ends</span>
+            </div>
+            <span className="slot-time">{sehri}</span>
+          </div>
+
+          <div className="timing-slot slot-fajar">
+            <div className="slot-label-group">
+              <span className="slot-indicator dot-fajar" />
+              <span className="slot-name">Fajar (Dawn)</span>
+            </div>
+            <span className="slot-time">{fajar}</span>
+          </div>
+
+          <div className="timing-slot slot-ifter">
+            <div className="slot-label-group">
+              <span className="slot-indicator dot-ifter" />
+              <span className="slot-name">Iftar Time</span>
+            </div>
+            <span className="slot-time highlight-ifter">{ifter}</span>
+          </div>
+        </div>
+      </CardSpotlightTilt>
     </div>
   );
 };

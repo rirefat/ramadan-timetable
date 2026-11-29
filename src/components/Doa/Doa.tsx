@@ -59,6 +59,12 @@ const Doa: React.FC<DoaProps> = ({ singleDoa }) => {
 
       {/* Arabic Calligraphy Container */}
       <div className="arabic-box">
+        <div className="arabic-box-crest">
+          <span className="bismillah-ornament" dir="rtl" lang="ar">
+            بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+          </span>
+          <span className="crest-symbol">۞</span>
+        </div>
         <p className='arabic-doa' dir="rtl">{arabic_doa}</p>
       </div>
 

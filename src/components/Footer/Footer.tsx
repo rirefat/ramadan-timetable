@@ -80,6 +80,10 @@ const Footer: React.FC = () => {
           </div>
 
           <span className="dock-divider"></span>
+          <span className="dock-calligraphy" dir="rtl" lang="ar" title="Ramadan Mubarak">
+            رَمَضَانُ مُبَارَكْ
+          </span>
+          <span className="dock-divider"></span>
           <span className="dock-year">© 2026</span>
         </div>
       </div>

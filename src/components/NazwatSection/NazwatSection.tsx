@@ -13,7 +13,15 @@ const NazwatSection: React.FC<SectionProps> = ({ scheduleData }) => {
 
   return (
     <div className='main-div'>
-      <h2>10 Days Of Nazwat</h2>
+      <div className="section-header-wrap">
+        <div className="section-title-box">
+          <h2>10 Days Of Nazwat</h2>
+          <span className="section-arabic-calligraphy" dir="rtl" lang="ar">
+            عَشْرَةُ النَّجَاةِ
+          </span>
+        </div>
+        <span className="section-ashra-badge">3rd Ashra • Days 21–30</span>
+      </div>
       <div className="schedule-table-wrap">
         <div className="headings">
           <h3 className="col-roza">
