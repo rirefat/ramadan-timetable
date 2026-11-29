@@ -257,29 +257,15 @@ body {
 
 .top-right-card .schedule-card-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
   margin-bottom: 0.85rem;
 }
 
-.top-right-card .schedule-card-title-group {
-  display: flex;
-  flex-direction: column;
-}
-
-.top-right-card .schedule-card-subtitle {
-  font-family: 'Amiri', 'Traditional Arabic', serif;
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: #6a74c9;
-  direction: rtl;
-  line-height: 1.2;
-}
-
 .top-right-card .schedule-card-title {
-  margin: 0.15rem 0 0 0;
-  font-size: 1.3rem;
+  margin: 0;
+  font-size: 1.25rem;
   font-weight: 700;
   color: #1e293b;
   letter-spacing: -0.01em;

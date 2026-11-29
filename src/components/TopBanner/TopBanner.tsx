@@ -86,12 +86,7 @@ const TopBanner: React.FC<TopBannerProps> = ({ scheduleData }) => {
       <CardSpotlightTilt className="top-right-card" maxTilt={4} spotlightColor="rgba(106, 116, 201, 0.12)">
         {/* Card Header: Title & Status Badge */}
         <div className="schedule-card-header">
-          <div className="schedule-card-title-group">
-            <span className="schedule-card-subtitle" dir="rtl" lang="ar">
-              جَدْوَلُ الْيَوْمِ
-            </span>
-            <h2 className="schedule-card-title">Today's Schedule</h2>
-          </div>
+          <h2 className="schedule-card-title">Today's Schedule</h2>
           <span className={`schedule-status-badge ${isTodayInRamadan ? 'active' : 'preview'}`}>
             <span className="status-dot" />
             <span>{isTodayInRamadan ? `Ramadan ${ramadanSerial}` : 'Day 1 Preview'}</span>
