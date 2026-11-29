@@ -95,12 +95,18 @@ body {
   -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0) 90%);
 }
 
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
 .main-container {
   position: relative;
   z-index: 1;
-  padding: 1.5rem 2rem;
-  max-width: 1320px;
+  width: 90%;
+  max-width: 90%;
   margin: 0 auto;
+  padding: 1.5rem 0 2.5rem;
   background-color: transparent;
   min-height: 100vh;
   box-sizing: border-box;
@@ -108,13 +114,17 @@ body {
 
 @media screen and (max-width: 900px) {
   .main-container {
-    padding: 1.2rem 1.2rem 2rem;
+    width: 90%;
+    max-width: 90%;
+    padding: 1.2rem 0 2rem;
   }
 }
 
 @media screen and (max-width: 650px) {
   .main-container {
-    padding: 0.75rem 0.65rem 2rem;
+    width: 90%;
+    max-width: 90%;
+    padding: 0.75rem 0 2rem;
   }
 }
 
@@ -236,7 +246,7 @@ body {
   position: relative;
   z-index: 2;
   width: 33%;
-  max-width: 390px;
+  max-width: 420px;
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
