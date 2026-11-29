@@ -5,6 +5,7 @@ import TopBanner from '@/components/TopBanner/TopBanner';
 import MainBody from '@/components/MainBody/MainBody';
 import Footer from '@/components/Footer/Footer';
 import ScrollToTop from '@/components/ScrollToTop/ScrollToTop';
+import ScrollProgressChaser from '@/components/Animations/ScrollProgressChaser';
 import { SCHEDULE_DATA } from '@/data/scheduleData';
 import { DOA_DATA } from '@/data/doaData';
 import { useLocation } from '@/context/LocationContext';
@@ -24,6 +25,7 @@ export default function Home() {
 
   return (
     <div className='main-container'>
+      <ScrollProgressChaser />
       <TopBanner scheduleData={calibratedSchedule} />
       <MainBody scheduleData={calibratedSchedule} doaData={DOA_DATA} />
       <Footer />

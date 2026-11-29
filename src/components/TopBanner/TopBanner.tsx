@@ -4,12 +4,17 @@ import React, { useState, useEffect } from 'react';
 import { BsFillMoonStarsFill } from 'react-icons/bs';
 import { RiErrorWarningFill } from 'react-icons/ri';
 import { ScheduleItem } from '@/types';
+import { useLocation } from '@/context/LocationContext';
+import CelestialCanvas from '@/components/Animations/CelestialCanvas';
+import LiveCountdownChaser from '@/components/Animations/LiveCountdownChaser';
+import CardSpotlightTilt from '@/components/Animations/CardSpotlightTilt';
 
 interface TopBannerProps {
   scheduleData: ScheduleItem[];
 }
 
 const TopBanner: React.FC<TopBannerProps> = ({ scheduleData }) => {
+  const { currentDistrict } = useLocation();
   const [time, setTime] = useState('');
   const [day, setDay] = useState('');
   const [date, setDate] = useState<number | string>('');
@@ -56,6 +61,9 @@ const TopBanner: React.FC<TopBannerProps> = ({ scheduleData }) => {
 
   return (
     <div className='top-banner'>
+      {/* Background Interactive Celestial Canvas & Stardust Chaser */}
+      <CelestialCanvas />
+
       <div className="top-left">
         <div className="current-time-section">
           <h4 className='current-time'>{time}</h4>
@@ -64,22 +72,28 @@ const TopBanner: React.FC<TopBannerProps> = ({ scheduleData }) => {
         <h1>Ramadan Kareem</h1>
         <h3>SAHRI AND IFTER TIME SCHEDULE</h3>
         <p>"O you who have believed, decreed upon you is fasting as it was decreed upon those before you that you may become righteous" <strong>-- Surat Al-Baqarah 2:183</strong></p>
+
+        {/* Live Fasting Event & Countdown Chaser */}
+        <div className="banner-countdown-wrapper">
+          <LiveCountdownChaser scheduleData={scheduleData} districtName={currentDistrict.name} />
+        </div>
       </div>
+
       <div className="top-right">
         <h1>Today's Schedule</h1>
         <div className="main">
-          <div className="today">
+          <CardSpotlightTilt className="today">
             <h2>{ramadanSerial ? ramadanSerial : <BsFillMoonStarsFill />}</h2>
             <h3>Ramadan</h3>
             <p>{date} {month} {year}</p>
             <p>{day}</p>
-          </div>
+          </CardSpotlightTilt>
 
-          <div className="todays-schedule">
+          <CardSpotlightTilt className="todays-schedule">
             <p>Sehri - <span className="time">{sehri ? sehri : <RiErrorWarningFill />}</span></p>
             <p>Fajar - <span className="time sunrise-time">{fajar ? fajar : <RiErrorWarningFill />}</span></p>
             <p>Iftar - <span className="time">{ifter ? ifter : <RiErrorWarningFill />}</span></p>
-          </div>
+          </CardSpotlightTilt>
         </div>
       </div>
     </div>

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { DoaItem } from '@/types';
+import CardSpotlightTilt from '@/components/Animations/CardSpotlightTilt';
 
 interface DoaProps {
   singleDoa: DoaItem;
@@ -23,7 +24,7 @@ const Doa: React.FC<DoaProps> = ({ singleDoa }) => {
   };
 
   return (
-    <div className='single-doa'>
+    <CardSpotlightTilt className='single-doa' spotlightColor="rgba(106, 116, 201, 0.12)">
       <div className="doa-header">
         <div className="doa-title-group">
           <span className="doa-badge">Dua #{serial}</span>
@@ -75,7 +76,7 @@ const Doa: React.FC<DoaProps> = ({ singleDoa }) => {
           <p className="translate-bn">{translate_bn}</p>
         )}
       </div>
-    </div>
+    </CardSpotlightTilt>
   );
 };
 
