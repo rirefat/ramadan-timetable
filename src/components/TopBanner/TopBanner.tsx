@@ -6,7 +6,7 @@ import { RiErrorWarningFill } from 'react-icons/ri';
 import { ScheduleItem } from '@/types';
 import { useLocation } from '@/context/LocationContext';
 import CelestialCanvas from '@/components/Animations/CelestialCanvas';
-import LiveCountdownChaser from '@/components/Animations/LiveCountdownChaser';
+import IslamicCalligraphyBadge from '@/components/IslamicCalligraphy/IslamicCalligraphyBadge';
 import CardSpotlightTilt from '@/components/Animations/CardSpotlightTilt';
 
 interface TopBannerProps {
@@ -73,9 +73,9 @@ const TopBanner: React.FC<TopBannerProps> = ({ scheduleData }) => {
         <h3>SAHRI AND IFTER TIME SCHEDULE</h3>
         <p>"O you who have believed, decreed upon you is fasting as it was decreed upon those before you that you may become righteous" <strong>-- Surat Al-Baqarah 2:183</strong></p>
 
-        {/* Live Fasting Event & Countdown Chaser */}
-        <div className="banner-countdown-wrapper">
-          <LiveCountdownChaser scheduleData={scheduleData} districtName={currentDistrict.name} />
+        {/* Islamic Calligraphic Showcase */}
+        <div className="banner-calligraphy-wrapper">
+          <IslamicCalligraphyBadge />
         </div>
       </div>
 
