@@ -84,7 +84,7 @@ const Footer: React.FC = () => {
             رَمَضَانُ مُبَارَكْ
           </span>
           <span className="dock-divider"></span>
-          <span className="dock-year">© 2026</span>
+          <span className="dock-year">© 2027</span>
         </div>
       </div>
     </footer>

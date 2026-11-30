@@ -54,11 +54,11 @@ const TopBanner: React.FC<TopBannerProps> = ({ scheduleData }) => {
   const activeItem = isTodayInRamadan ? today[0] : scheduleData[0];
 
   const ramadanSerial = activeItem?.serial || 1;
-  const sehri = activeItem?.sehri || '5:12 AM';
-  const fajar = activeItem?.fajar || '5:13 AM';
-  const ifter = activeItem?.ifter || '5:58 PM';
-  const displayDate = isTodayInRamadan ? `${date} ${month} ${year}` : (activeItem?.date || '19 February 2026');
-  const displayDay = isTodayInRamadan ? day : (activeItem?.day || 'Thursday');
+  const sehri = activeItem?.sehri || '5:18 AM';
+  const fajar = activeItem?.fajar || '5:19 AM';
+  const ifter = activeItem?.ifter || '5:51 PM';
+  const displayDate = isTodayInRamadan ? `${date} ${month} ${year}` : (activeItem?.date || '8 February 2027');
+  const displayDay = isTodayInRamadan ? day : (activeItem?.day || 'Monday');
 
   return (
     <div className='top-banner'>

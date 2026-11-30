@@ -11,7 +11,7 @@ const Schedule: React.FC<ScheduleProps> = ({ schedule }) => {
   // Short day: Wednesday -> Wed
   const shortDay = day ? day.slice(0, 3) : '';
 
-  // Short date: 18 Feb 2026 -> 18 Feb
+  // Short date: 8 Feb 2027 -> 8 Feb
   const dateParts = date ? date.split(' ') : [];
   const shortDate = dateParts.length >= 2 ? `${dateParts[0]} ${dateParts[1]}` : date;
 
