@@ -1,6 +1,6 @@
 # Ramadan Timetable
 
-Sehri and Iftar times for Ramadan 2027 (1448 AH) for all 64 districts of Bangladesh.
+Sehri and Iftar times for Ramadan 2027 for all 64 districts of Bangladesh.
 
 Live: https://ramadan-timetable.netlify.app
 
