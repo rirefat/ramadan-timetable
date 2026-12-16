@@ -22,7 +22,7 @@ than introduce a new look.
   _Notes:_ generate the 64 pages at build time; picking a district in the dropdown
   should move to its page. Each page needs its own title and description.
 
-- [ ] **3. Share today's times** · S
+- [x] **3. Share today's times** · S
   A share button on the Today's Schedule card: "Iftar in Sylhet today: 5:45 PM,
   Sehri ends 5:10 AM". Opens WhatsApp / Messenger through the phone's share sheet.
   _Notes:_ Web Share API, with "copy to clipboard" on desktop browsers that lack it.

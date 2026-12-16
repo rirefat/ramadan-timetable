@@ -193,6 +193,70 @@ html[data-theme='dark'] .top-right-card .slot-time.highlight-ifter {
   text-shadow: 0 0 14px rgba(243, 196, 107, 0.35);
 }
 
+html[data-theme='dark'] .top-right-card .schedule-card-footer {
+  border-top-color: var(--d-border);
+}
+
+html[data-theme='dark'] .top-right-card .district-pill-icon {
+  color: var(--d-gold);
+}
+
+html[data-theme='dark'] .top-right-card .district-pill-en {
+  color: var(--d-text-strong);
+}
+
+html[data-theme='dark'] .top-right-card .district-pill-bn {
+  color: var(--d-muted);
+}
+
+html[data-theme='dark'] .top-right-card .schedule-share-btn {
+  background: var(--d-cell);
+  border-color: var(--d-border-strong);
+  color: var(--d-primary);
+}
+
+html[data-theme='dark'] .top-right-card .schedule-share-btn:hover {
+  background: var(--d-primary-fill);
+  border-color: var(--d-primary);
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(106, 116, 201, 0.35);
+}
+
+html[data-theme='dark'] .top-right-card .schedule-share-btn:focus-visible {
+  outline-color: var(--d-gold);
+}
+
+html[data-theme='dark'] .top-right-card .schedule-share-btn[data-copied] {
+  background: rgba(52, 211, 153, 0.14);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: var(--d-green);
+}
+
+html[data-theme='dark'] .top-right-card .schedule-share-btn[data-copied]:hover {
+  background: #059669;
+  border-color: #34d399;
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .top-right-card .schedule-share-btn[data-failed] {
+  background: rgba(248, 113, 113, 0.14);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #fca5a5;
+}
+
+html[data-theme='dark'] .top-right-card .share-status-tip {
+  background: var(--d-surface-2);
+  color: var(--d-text-strong);
+  border: 1px solid var(--d-border-strong);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
+}
+
+html[data-theme='dark'] .top-right-card .share-status-tip.failed {
+  background: #991b1b;
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #fef2f2;
+}
+
 /* ---------- District picker ---------- */
 
 html[data-theme='dark'] .area-section {

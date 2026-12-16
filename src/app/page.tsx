@@ -26,7 +26,7 @@ export default function Home() {
     <div className='main-container'>
       <CalligraphyBackground />
       <ScrollProgressChaser />
-      <TopBanner schedule={schedule} />
+      <TopBanner schedule={schedule} district={currentDistrict} />
       <MainBody schedule={schedule} duas={DUAS} todayIso={todayIso} />
       <Footer />
 

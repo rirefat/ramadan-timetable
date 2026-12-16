@@ -470,6 +470,145 @@ body {
   color: #94a3b8;
 }
 
+.top-right-card .schedule-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid #e5eaf5;
+}
+
+.top-right-card .schedule-district-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  font-size: 0.8rem;
+  color: #475569;
+}
+
+.top-right-card .district-pill-icon {
+  color: #6a74c9;
+  flex-shrink: 0;
+}
+
+.top-right-card .district-pill-en {
+  font-weight: 700;
+  color: #334155;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.top-right-card .district-pill-bn {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.top-right-card .schedule-share-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.top-right-card .schedule-share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  padding: 0.32rem 0.78rem;
+  border-radius: 9px;
+  border: 1px solid #dbe2f1;
+  background: #ffffff;
+  color: #4f59b3;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.top-right-card .schedule-share-btn:hover {
+  background: #6a74c9;
+  border-color: #6a74c9;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(106, 116, 201, 0.28);
+  transform: translateY(-1px);
+}
+
+.top-right-card .schedule-share-btn:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.top-right-card .schedule-share-btn:focus-visible {
+  outline: 2px solid #6a74c9;
+  outline-offset: 2px;
+}
+
+.top-right-card .schedule-share-btn[data-copied] {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.4);
+  color: #059669;
+  box-shadow: none;
+}
+
+.top-right-card .schedule-share-btn[data-copied]:hover {
+  background: #059669;
+  border-color: #059669;
+  color: #ffffff;
+}
+
+.top-right-card .schedule-share-btn[data-failed] {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #dc2626;
+  box-shadow: none;
+}
+
+.top-right-card .share-status-tip {
+  position: absolute;
+  inset-block-end: calc(100% + 7px);
+  inset-inline-end: 0;
+  padding: 0.26rem 0.62rem;
+  border-radius: 7px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #ffffff;
+  background: #1e293b;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.24);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.top-right-card .share-status-tip.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.top-right-card .share-status-tip.failed {
+  background: #dc2626;
+}
+
+@media (pointer: coarse) {
+  .top-right-card .schedule-share-btn {
+    min-inline-size: 2.5rem;
+    min-block-size: 2.35rem;
+    padding: 0.42rem 0.9rem;
+  }
+}
+
 /* ==========================================================================
    TopBanner Responsive Layout (Desktop, Tablet, Mobile)
    ========================================================================== */
@@ -2553,8 +2692,15 @@ html.theme-fading *::after {
   .quick-menu.open .quick-menu-lines path,
   .sunmoon-core,
   .sunmoon-cutout,
-  .sunmoon-rays {
+  .sunmoon-rays,
+  .top-right-card .schedule-share-btn,
+  .top-right-card .share-status-tip {
     transition-duration: 0s;
     transition-delay: 0s;
+  }
+
+  .top-right-card .share-status-tip {
+    transform: none;
+    transition: opacity 0.15s ease;
   }
 }
