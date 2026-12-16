@@ -71,7 +71,7 @@ than introduce a new look.
   "12 Ramadan 1448" in the card, maybe with the Bangla calendar date (বঙ্গাব্দ)
   as well.
 
-- [ ] **12. Laylat al-Qadr and Eid** · S
+- [x] **12. Laylat al-Qadr and Eid** · S
   Mark the odd nights of the last ten days in the timetable. After Ramadan ends,
   the card switches to an Eid countdown / "Eid Mubarak" instead of
   "Ramadan Ended".

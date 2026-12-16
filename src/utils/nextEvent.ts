@@ -89,3 +89,37 @@ export function getFastProgress(day: ScheduleDay, nowMs: number | null): FastPro
   const displayPercent = Math.min(99, Math.floor(percent));
   return { phase: 'fasting', percent, displayPercent, durationLabel };
 }
+
+/** Odd nights of the last ten days of Ramadan (21, 23, 25, 27, 29) — Laylat al-Qadr. */
+export function isQadrNight(ramadanDay: number): boolean {
+  return ramadanDay >= 21 && ramadanDay <= 29 && ramadanDay % 2 === 1;
+}
+
+export type EidStatus =
+  | { phase: 'none' }
+  | { phase: 'countdown'; msUntilEid: number }
+  | { phase: 'eid' };
+
+function nextIsoDate(isoDate: string): string {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
+}
+
+/**
+ * Post-Ramadan state in Dhaka time:
+ * - Between Day 30's Iftar and midnight before Eid (Chand Raat): live Eid countdown.
+ * - From 00:00 on 1 Shawwal (the day after Day 30) onward: Eid Mubarak.
+ */
+export function getEidStatus(schedule: ScheduleDay[], nowMs: number | null): EidStatus {
+  if (nowMs === null || schedule.length === 0) return { phase: 'none' };
+  const last = schedule[schedule.length - 1];
+  const lastIftarAt = dhakaTimeToEpoch(last.isoDate, last.iftar);
+  if (nowMs < lastIftarAt) return { phase: 'none' };
+
+  const eidIsoDate = nextIsoDate(last.isoDate);
+  const eidStartAt = dhakaTimeToEpoch(eidIsoDate, '12:00 AM');
+  if (nowMs < eidStartAt) {
+    return { phase: 'countdown', msUntilEid: eidStartAt - nowMs };
+  }
+  return { phase: 'eid' };
+}

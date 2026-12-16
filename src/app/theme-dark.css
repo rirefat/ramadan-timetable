@@ -116,6 +116,12 @@ html[data-theme='dark'] .top-right-card .schedule-status-badge.preview {
   border-color: rgba(143, 152, 238, 0.28);
 }
 
+html[data-theme='dark'] .top-right-card .schedule-status-badge.eid {
+  background: linear-gradient(135deg, rgba(243, 196, 107, 0.16), rgba(52, 211, 153, 0.14));
+  color: var(--d-gold);
+  border-color: rgba(243, 196, 107, 0.38);
+}
+
 html[data-theme='dark'] .top-right-card .schedule-date-row,
 html[data-theme='dark'] .top-right-card .schedule-countdown-row {
   background: var(--d-cell);
@@ -173,6 +179,24 @@ html[data-theme='dark'] .top-right-card .fast-progress-bar {
 
 html[data-theme='dark'] .top-right-card .fast-progress-bar[data-phase='completed'] {
   --progress-bar-fill: linear-gradient(90deg, #34d399 0%, var(--d-gold) 100%);
+}
+
+html[data-theme='dark'] .top-right-card .schedule-eid-banner {
+  background: linear-gradient(135deg, rgba(243, 196, 107, 0.12) 0%, rgba(52, 211, 153, 0.08) 100%);
+  border-color: rgba(243, 196, 107, 0.3);
+}
+
+html[data-theme='dark'] .top-right-card .eid-arabic {
+  color: var(--d-gold);
+  text-shadow: 0 0 16px rgba(243, 196, 107, 0.35);
+}
+
+html[data-theme='dark'] .top-right-card .eid-title {
+  color: var(--d-text-strong);
+}
+
+html[data-theme='dark'] .top-right-card .eid-blessing {
+  color: var(--d-muted);
 }
 
 html[data-theme='dark'] .top-right-card .timing-slot {
@@ -562,10 +586,36 @@ html[data-theme='dark'] .schedule p:hover {
   color: #c7ccfb;
 }
 
+html[data-theme='dark'] .schedule.qadr-night p {
+  background-color: rgba(243, 196, 107, 0.065);
+  color: #f3dba4;
+  box-shadow: 0 0 0 1px rgba(243, 196, 107, 0.18) inset;
+}
+
+html[data-theme='dark'] .schedule.qadr-night p:hover {
+  background-color: rgba(243, 196, 107, 0.13);
+  color: var(--d-gold);
+}
+
+html[data-theme='dark'] .schedule .qadr-star {
+  color: var(--d-gold);
+}
+
 html[data-theme='dark'] .schedule.today p {
   background-color: rgba(243, 196, 107, 0.12);
   color: var(--d-gold);
   box-shadow: 0 0 0 1px rgba(243, 196, 107, 0.25) inset;
+}
+
+html[data-theme='dark'] .qadr-legend {
+  background: rgba(243, 196, 107, 0.07);
+  border-color: rgba(243, 196, 107, 0.2);
+  color: var(--d-muted);
+}
+
+html[data-theme='dark'] .qadr-legend strong,
+html[data-theme='dark'] .qadr-legend .qadr-star {
+  color: var(--d-gold);
 }
 
 /* ---------- Duas ---------- */
