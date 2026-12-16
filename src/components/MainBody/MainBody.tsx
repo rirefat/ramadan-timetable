@@ -1,38 +1,34 @@
 import React from 'react';
 import AreaSection from '../AreaSection/AreaSection';
-import RahmatSection from '../RahmatSection/RahmatSection';
-import MagfiratSection from '../MagfiratSection/MagfiratSection';
-import NazwatSection from '../NazwatSection/NazwatSection';
-import DoaSection from '../Doa/DoaSection';
-import { ScheduleItem, DoaItem } from '@/types';
+import AshraSection from '../AshraSection/AshraSection';
+import DuaSection from '../Duas/DuaSection';
+import { Ashra, Dua, ScheduleDay } from '@/types';
 
 interface MainBodyProps {
-  scheduleData: ScheduleItem[];
-  doaData: DoaItem[];
+  schedule: ScheduleDay[];
+  duas: Dua[];
+  todayIso: string | null;
 }
 
-const MainBody: React.FC<MainBodyProps> = ({ scheduleData, doaData }) => {
+const ASHRAS: Ashra[] = ['rahmat', 'magfirat', 'najat'];
+
+// On wide screens the timetable sits on the left and the district picker + duas
+// stick on the right. On narrow screens .side becomes display: contents so the
+// picker can move above the timetable without being rendered twice.
+const MainBody: React.FC<MainBodyProps> = ({ schedule, duas, todayIso }) => {
   return (
-    <div className='main-body'>
-      <div className="left-section">
-        <div className="location-single-column">
-          <AreaSection />
-        </div>
-        <RahmatSection scheduleData={scheduleData} />
-        <MagfiratSection scheduleData={scheduleData} />
-        <NazwatSection scheduleData={scheduleData} />
+    <main className="main-body">
+      <div className="timetables">
+        {ASHRAS.map((ashra) => (
+          <AshraSection key={ashra} ashra={ashra} days={schedule.filter((d) => d.ashra === ashra)} todayIso={todayIso} />
+        ))}
       </div>
 
-      <div className="right-section">
-        <div className="location-double-column">
-          <AreaSection />
-        </div>
-
-        <div className="doa-section">
-          <DoaSection doaData={doaData} />
-        </div>
-      </div>
-    </div>
+      <aside className="side">
+        <AreaSection />
+        <DuaSection duas={duas} />
+      </aside>
+    </main>
   );
 };
 

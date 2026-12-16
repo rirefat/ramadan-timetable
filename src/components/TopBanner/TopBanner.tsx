@@ -1,138 +1,94 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { BsFillMoonStarsFill } from 'react-icons/bs';
-import { ScheduleItem } from '@/types';
+import React from 'react';
+import { ScheduleDay } from '@/types';
+import { useLocation } from '@/context/LocationContext';
+import { useNow } from '@/hooks/useNow';
+import { dhakaClock, dhakaDateKey } from '@/utils/dhakaTime';
+import { findNextEvent, formatCountdown } from '@/utils/nextEvent';
 import CelestialCanvas from '@/components/Animations/CelestialCanvas';
-import CardSpotlightTilt from '@/components/Animations/CardSpotlightTilt';
 
-interface TopBannerProps {
-  scheduleData: ScheduleItem[];
-}
+const DAY_MS = 24 * 60 * 60 * 1000;
 
-const TopBanner: React.FC<TopBannerProps> = ({ scheduleData }) => {
-  const [time, setTime] = useState('');
-  const [day, setDay] = useState('');
-  const [date, setDate] = useState<number | string>('');
-  const [month, setMonth] = useState('');
-  const [year, setYear] = useState<number | string>('');
+const TopBanner: React.FC<{ schedule: ScheduleDay[] }> = ({ schedule }) => {
+  const { currentDistrict } = useLocation();
+  const now = useNow();
 
-  const dayList = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-  const monthList = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const first = schedule[0];
+  const last = schedule[schedule.length - 1];
+  const todayKey = now ? dhakaDateKey(now) : null;
+  const today = schedule.find((d) => d.isoDate === todayKey);
+  const before = todayKey !== null && todayKey < first.isoDate;
+  const after = todayKey !== null && todayKey > last.isoDate;
 
-  useEffect(() => {
-    const updateTime = () => {
-      const d = new Date();
-      setTime(d.toLocaleTimeString());
-      setDay(dayList[d.getDay()]);
-      setDate(d.getDate());
-      setMonth(monthList[d.getMonth()]);
-      setYear(d.getFullYear());
-    };
+  // Outside Ramadan the card shows the nearest end of the month instead.
+  const shown = today ?? (after ? last : first);
 
-    updateTime();
-    const interval = setInterval(updateTime, 1000);
-    return () => clearInterval(interval);
-  }, []);
+  const next = now ? findNextEvent(schedule, now.getTime()) : null;
+  const msLeft = next && now ? next.at - now.getTime() : 0;
 
-  const now = new Date();
-  const yearNum = now.getFullYear();
-  const monthNum = now.getMonth() + 1;
-  const dateNum = now.getDate();
-  const todayISO = `${yearNum}-${String(monthNum).padStart(2, '0')}-${String(dateNum).padStart(2, '0')}`;
-  const shortDateM_D_Y = `${monthNum}/${dateNum}/${yearNum}`;
-  const formattedFullDate = `${dateNum} ${monthList[now.getMonth()]} ${yearNum}`;
+  let countdownLabel = '';
+  if (next) {
+    if (before) countdownLabel = msLeft > DAY_MS ? 'Ramadan starts in' : 'First Sehri ends in';
+    else countdownLabel = next.kind === 'sehri' ? 'Sehri ends in' : 'Iftar in';
+  }
 
-  const today = scheduleData.filter((singleData) => {
-    return singleData.shortDate === shortDateM_D_Y ||
-           singleData.shortDate === todayISO ||
-           singleData.date === formattedFullDate ||
-           singleData.shortDate === now.toLocaleDateString();
-  });
+  let badge = '';
+  if (today) badge = `Ramadan ${today.day}`;
+  else if (before) badge = 'Not started';
+  else if (after) badge = 'Ended';
 
-  const isTodayInRamadan = today.length > 0;
-  const activeItem = isTodayInRamadan ? today[0] : scheduleData[0];
-
-  const ramadanSerial = activeItem?.serial || 1;
-  const sehri = activeItem?.sehri || '5:18 AM';
-  const fajar = activeItem?.fajar || '5:21 AM';
-  const ifter = activeItem?.ifter || '5:52 PM';
-  const displayDate = isTodayInRamadan ? `${date} ${month} ${year}` : (activeItem?.date || '9 February 2027');
-  const displayDay = isTodayInRamadan ? day : (activeItem?.day || 'Tuesday');
+  const highlight = next && next.day.day === shown.day ? next.kind : null;
 
   return (
-    <div className='top-banner'>
-      {/* Background Interactive Celestial Canvas & Stardust Chaser */}
+    <header className="top-banner">
       <CelestialCanvas />
-      {/* Ambient Calligraphic Watermark Texture */}
-      <div className="banner-calligraphy-texture" aria-hidden="true" />
 
-      <div className="top-left">
-        <div className="current-time-section">
-          <h4 className='current-time'>{time}</h4>
-          <img src="/img/2-red-dot.gif" alt="" />
-        </div>
-        <div className="hero-calligraphy-wrap">
-          <span className="hero-calligraphy-arabic" dir="rtl" lang="ar">
-            رَمَضَانُ كَرِيمْ
-          </span>
-          <h1>Ramadan Kareem</h1>
-        </div>
-        <h3>SAHRI AND IFTER TIME SCHEDULE</h3>
-        <p>"O you who have believed, decreed upon you is fasting as it was decreed upon those before you that you may become righteous" <strong>-- Surat Al-Baqarah 2:183</strong></p>
+      <div className="banner-intro">
+        <p className="clock" aria-label="Current time in Bangladesh">
+          <span className="clock-dot" aria-hidden="true" />
+          {now ? dhakaClock(now) : ' '}
+        </p>
+        <p className="banner-arabic" lang="ar" dir="rtl">رَمَضَانُ كَرِيمْ</p>
+        <h1>Ramadan Kareem</h1>
+        <p className="banner-subtitle">Sehri &amp; Iftar times for Bangladesh · 1448 AH / 2027</p>
+        <blockquote>
+          “O you who have believed, decreed upon you is fasting as it was decreed upon those before you that
+          you may become righteous.” <cite>Al-Baqarah 2:183</cite>
+        </blockquote>
       </div>
 
-      {/* Unified, Clean & Minimal Today's Schedule Card */}
-      <CardSpotlightTilt className="top-right-card" maxTilt={4} spotlightColor="rgba(106, 116, 201, 0.12)">
-        {/* Card Header: Title & Status Badge */}
-        <div className="schedule-card-header">
-          <h2 className="schedule-card-title">Today's Schedule</h2>
-          <span className={`schedule-status-badge ${isTodayInRamadan ? 'active' : 'preview'}`}>
-            <span className="status-dot" />
-            <span>{isTodayInRamadan ? `Ramadan ${ramadanSerial}` : 'Day 1 Preview'}</span>
-          </span>
+      <div className="today-card">
+        <div className="today-card-head">
+          <h2>{today ? 'Today' : before ? 'First day' : 'Last day'}</h2>
+          {badge && <span className={`today-badge ${today ? 'live' : ''}`}>{badge}</span>}
         </div>
+        <p className="today-meta">
+          {shown.dateLabel} · {shown.weekday} · {currentDistrict.name}
+        </p>
 
-        {/* Date Row */}
-        <div className="schedule-date-row">
-          <div className="date-info">
-            <span className="date-main">{displayDate}</span>
-            <span className="date-day">• {displayDay}</span>
+        <dl className="today-times">
+          <div className={highlight === 'sehri' ? 'next' : ''}>
+            <dt>Sehri ends</dt>
+            <dd>{shown.sehri}</dd>
           </div>
-          <div className="ramadan-day-badge">
-            <BsFillMoonStarsFill size={11} className="moon-star-icon" />
-            <span>Day {ramadanSerial}</span>
+          <div>
+            <dt>Fajr</dt>
+            <dd>{shown.fajr}</dd>
           </div>
-        </div>
+          <div className={highlight === 'iftar' ? 'next' : ''}>
+            <dt>Iftar</dt>
+            <dd>{shown.iftar}</dd>
+          </div>
+        </dl>
 
-        {/* Timings List */}
-        <div className="schedule-timings-grid">
-          <div className="timing-slot slot-sehri">
-            <div className="slot-label-group">
-              <span className="slot-indicator dot-sehri" />
-              <span className="slot-name">Sehri Ends</span>
-            </div>
-            <span className="slot-time">{sehri}</span>
-          </div>
-
-          <div className="timing-slot slot-fajar">
-            <div className="slot-label-group">
-              <span className="slot-indicator dot-fajar" />
-              <span className="slot-name">Fajar Azan</span>
-            </div>
-            <span className="slot-time">{fajar}</span>
-          </div>
-
-          <div className="timing-slot slot-ifter">
-            <div className="slot-label-group">
-              <span className="slot-indicator dot-ifter" />
-              <span className="slot-name">Iftar Time</span>
-            </div>
-            <span className="slot-time highlight-ifter">{ifter}</span>
-          </div>
-        </div>
-      </CardSpotlightTilt>
-    </div>
+        {next && (
+          <p className="countdown" aria-live="off">
+            {countdownLabel} <strong>{formatCountdown(msLeft)}</strong>
+          </p>
+        )}
+      </div>
+    </header>
   );
 };
 

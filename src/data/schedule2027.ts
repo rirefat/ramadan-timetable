@@ -1,63 +1,19 @@
-import { ScheduleItem } from '@/types';
+import { Ashra, ScheduleDay } from '@/types';
 
-/**
- * Official Ramadan 1448 AH (2027) Sehri, Fajar Azan, and Iftar Timetable
- * for all 64 Districts of Bangladesh.
- *
- * Source: Islamic Foundation Bangladesh (islamicfoundation.gov.bd)
- * Published: 15 December 2026 (সাহরী-ইফতারের সময়সূচী ১৪৪৮ / ২০২৭)
- * Dates: 1 Ramadan = 9 February 2027 (Tuesday) -> 30 Ramadan = 10 March 2027 (Wednesday)
- * Note: 1st Ramadan is subject to moon sighting (চাঁদ দেখার উপর নির্ভরশীল).
- * Note: Indisputable 1-hour printing typos in the source PDFs (e.g. '6:59' before '6:00'
- *       and '5:06'-'5:14' after '6:05' in Thakurgaon/Dinajpur) have been corrected while
- *       preserving every published minute verbatim.
- */
+// Sehri, Fajr and Iftar times for Ramadan 1448 AH (2027), all 64 districts.
+// Source: Islamic Foundation Bangladesh, published 15 December 2026.
+// The first day depends on the moon sighting, so FIRST_DAY may need to move by one.
+//
+// The Thakurgaon and Dinajpur PDFs had a few iftar times printed an hour off
+// ("6:59" just before "6:00", "5:06" right after "6:05"). Those hours were fixed;
+// every minute value is as published.
 
-interface RamadanDateMeta {
-  serial: number;
-  category: 'rahmat' | 'magfirat' | 'nazwat';
-  date: string;
-  shortDate: string;
-  day: string;
-}
+export const FIRST_DAY = '2027-02-09';
 
-export const RAMADAN_2027_DATES: RamadanDateMeta[] = [
-  { serial: 1, category: 'rahmat', date: '9 February 2027', shortDate: '2/9/2027', day: 'Tuesday' },
-  { serial: 2, category: 'rahmat', date: '10 February 2027', shortDate: '2/10/2027', day: 'Wednesday' },
-  { serial: 3, category: 'rahmat', date: '11 February 2027', shortDate: '2/11/2027', day: 'Thursday' },
-  { serial: 4, category: 'rahmat', date: '12 February 2027', shortDate: '2/12/2027', day: 'Friday' },
-  { serial: 5, category: 'rahmat', date: '13 February 2027', shortDate: '2/13/2027', day: 'Saturday' },
-  { serial: 6, category: 'rahmat', date: '14 February 2027', shortDate: '2/14/2027', day: 'Sunday' },
-  { serial: 7, category: 'rahmat', date: '15 February 2027', shortDate: '2/15/2027', day: 'Monday' },
-  { serial: 8, category: 'rahmat', date: '16 February 2027', shortDate: '2/16/2027', day: 'Tuesday' },
-  { serial: 9, category: 'rahmat', date: '17 February 2027', shortDate: '2/17/2027', day: 'Wednesday' },
-  { serial: 10, category: 'rahmat', date: '18 February 2027', shortDate: '2/18/2027', day: 'Thursday' },
-  { serial: 11, category: 'magfirat', date: '19 February 2027', shortDate: '2/19/2027', day: 'Friday' },
-  { serial: 12, category: 'magfirat', date: '20 February 2027', shortDate: '2/20/2027', day: 'Saturday' },
-  { serial: 13, category: 'magfirat', date: '21 February 2027', shortDate: '2/21/2027', day: 'Sunday' },
-  { serial: 14, category: 'magfirat', date: '22 February 2027', shortDate: '2/22/2027', day: 'Monday' },
-  { serial: 15, category: 'magfirat', date: '23 February 2027', shortDate: '2/23/2027', day: 'Tuesday' },
-  { serial: 16, category: 'magfirat', date: '24 February 2027', shortDate: '2/24/2027', day: 'Wednesday' },
-  { serial: 17, category: 'magfirat', date: '25 February 2027', shortDate: '2/25/2027', day: 'Thursday' },
-  { serial: 18, category: 'magfirat', date: '26 February 2027', shortDate: '2/26/2027', day: 'Friday' },
-  { serial: 19, category: 'magfirat', date: '27 February 2027', shortDate: '2/27/2027', day: 'Saturday' },
-  { serial: 20, category: 'magfirat', date: '28 February 2027', shortDate: '2/28/2027', day: 'Sunday' },
-  { serial: 21, category: 'nazwat', date: '1 March 2027', shortDate: '3/1/2027', day: 'Monday' },
-  { serial: 22, category: 'nazwat', date: '2 March 2027', shortDate: '3/2/2027', day: 'Tuesday' },
-  { serial: 23, category: 'nazwat', date: '3 March 2027', shortDate: '3/3/2027', day: 'Wednesday' },
-  { serial: 24, category: 'nazwat', date: '4 March 2027', shortDate: '3/4/2027', day: 'Thursday' },
-  { serial: 25, category: 'nazwat', date: '5 March 2027', shortDate: '3/5/2027', day: 'Friday' },
-  { serial: 26, category: 'nazwat', date: '6 March 2027', shortDate: '3/6/2027', day: 'Saturday' },
-  { serial: 27, category: 'nazwat', date: '7 March 2027', shortDate: '3/7/2027', day: 'Sunday' },
-  { serial: 28, category: 'nazwat', date: '8 March 2027', shortDate: '3/8/2027', day: 'Monday' },
-  { serial: 29, category: 'nazwat', date: '9 March 2027', shortDate: '3/9/2027', day: 'Tuesday' },
-  { serial: 30, category: 'nazwat', date: '10 March 2027', shortDate: '3/10/2027', day: 'Wednesday' },
-];
+// [sehri, fajr, iftar] per day. Sehri and Fajr are AM, Iftar is PM.
+type DayTimes = readonly [string, string, string];
 
-// Compact tuple per day: [sehri (AM), fajarAzan (AM), iftar (PM)]
-export type DailyTimingTuple = readonly [string, string, string];
-
-export const DISTRICT_SCHEDULES_2027: Record<string, readonly DailyTimingTuple[]> = {
+export const DISTRICT_SCHEDULES: Record<string, readonly DayTimes[]> = {
   'bagerhat': [
     ['5:19','5:22','5:55'], ['5:19','5:21','5:56'], ['5:18','5:21','5:56'], ['5:18','5:21','5:57'], ['5:17','5:20','5:57'],
     ['5:17','5:20','5:58'], ['5:16','5:19','5:59'], ['5:16','5:18','5:59'], ['5:15','5:18','6:00'], ['5:14','5:17','6:00'],
@@ -572,19 +528,53 @@ export const DISTRICT_SCHEDULES_2027: Record<string, readonly DailyTimingTuple[]
   ],
 };
 
-/**
- * Returns the exact official Islamic Foundation Bangladesh 30-day schedule
- * for any of the 64 districts (falls back to Dhaka if districtId is unknown).
- */
-export function getScheduleForDistrict(districtId: string): ScheduleItem[] {
-  const timings = DISTRICT_SCHEDULES_2027[districtId] ?? DISTRICT_SCHEDULES_2027['dhaka'];
-  return RAMADAN_2027_DATES.map((meta, idx) => {
-    const [sehri, fajar, ifter] = timings[idx];
+const ASHRAS: Ashra[] = ['rahmat', 'magfirat', 'najat'];
+
+const dateLabelFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const weekdayFmt = new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'UTC' });
+
+function addDays(iso: string, n: number): Date {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n));
+}
+
+export function getScheduleForDistrict(districtId: string): ScheduleDay[] {
+  const times = DISTRICT_SCHEDULES[districtId] ?? DISTRICT_SCHEDULES.dhaka;
+
+  return times.map(([sehri, fajr, iftar], i) => {
+    const date = addDays(FIRST_DAY, i);
     return {
-      ...meta,
+      day: i + 1,
+      ashra: ASHRAS[Math.floor(i / 10)],
+      isoDate: date.toISOString().slice(0, 10),
+      dateLabel: dateLabelFmt.format(date),
+      weekday: weekdayFmt.format(date),
       sehri: `${sehri} AM`,
-      fajar: `${fajar} AM`,
-      ifter: `${ifter} PM`,
+      fajr: `${fajr} AM`,
+      iftar: `${iftar} PM`,
     };
   });
+}
+
+const toMinutes = (t: string) => {
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + m;
+};
+
+export interface OffsetRange {
+  sehri: [number, number];
+  iftar: [number, number];
+}
+
+// How many minutes earlier/later than Dhaka a district is over the month.
+// It isn't a fixed number: northern districts drift by a few minutes as the days lengthen.
+export function getOffsetFromDhaka(districtId: string): OffsetRange {
+  const times = DISTRICT_SCHEDULES[districtId] ?? DISTRICT_SCHEDULES.dhaka;
+  const dhaka = DISTRICT_SCHEDULES.dhaka;
+  const sehri = times.map((t, i) => toMinutes(t[0]) - toMinutes(dhaka[i][0]));
+  const iftar = times.map((t, i) => toMinutes(t[2]) - toMinutes(dhaka[i][2]));
+  return {
+    sehri: [Math.min(...sehri), Math.max(...sehri)],
+    iftar: [Math.min(...iftar), Math.max(...iftar)],
+  };
 }

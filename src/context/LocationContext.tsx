@@ -1,15 +1,14 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState, ReactNode } from 'react';
 import { District, BANGLADESH_DISTRICTS, DEFAULT_DISTRICT } from '@/data/districtsData';
-import { findNearestDistrict } from '@/utils/timeOffset';
+import { findNearestDistrict, isInBangladesh } from '@/utils/geo';
 
 interface LocationContextType {
   currentDistrict: District;
   setDistrictById: (districtId: string) => void;
-  allDistricts: District[];
   isDetecting: boolean;
-  detectedAutomatically: boolean;
+  detectError: string | null;
   detectLocation: () => void;
 }
 
@@ -17,87 +16,89 @@ const LocationContext = createContext<LocationContextType | undefined>(undefined
 
 const STORAGE_KEY = 'ramadan_timetable_district_id';
 
+function readSaved(): District | undefined {
+  try {
+    const id = localStorage.getItem(STORAGE_KEY);
+    return BANGLADESH_DISTRICTS.find((d) => d.id === id);
+  } catch {
+    return undefined; // storage disabled (private mode etc.)
+  }
+}
+
+function save(id: string) {
+  try {
+    localStorage.setItem(STORAGE_KEY, id);
+  } catch {
+    // ignore
+  }
+}
+
 export function LocationProvider({ children }: { children: ReactNode }) {
   const [currentDistrict, setCurrentDistrict] = useState<District>(DEFAULT_DISTRICT);
-  const [isDetecting, setIsDetecting] = useState<boolean>(true);
-  const [detectedAutomatically, setDetectedAutomatically] = useState<boolean>(false);
+  const [isDetecting, setIsDetecting] = useState(false);
+  const [detectError, setDetectError] = useState<string | null>(null);
+  // Bumped whenever the user picks a district by hand, so a slow GPS answer
+  // that arrives afterwards doesn't overwrite their choice.
+  const pickCount = useRef(0);
 
-  const detectLocation = () => {
-    if (typeof window !== 'undefined' && 'geolocation' in navigator) {
-      setIsDetecting(true);
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const { latitude, longitude } = position.coords;
-          if (latitude >= 20 && latitude <= 27 && longitude >= 87 && longitude <= 94) {
-            const nearest = findNearestDistrict(latitude, longitude);
-            if (nearest) {
-              setCurrentDistrict(nearest);
-              setDetectedAutomatically(true);
-              try {
-                localStorage.setItem(STORAGE_KEY, nearest.id);
-              } catch {
-                // ignore
-              }
-            }
-          }
-          setIsDetecting(false);
-        },
-        (error) => {
-          console.log('Geolocation not permitted or unavailable:', error.message);
-          setIsDetecting(false);
-        },
-        {
-          enableHighAccuracy: true,
-          timeout: 8000,
-        }
-      );
-    } else {
-      setIsDetecting(false);
-    }
-  };
-
-  useEffect(() => {
-    // 1. Check local storage first
-    try {
-      const savedId = localStorage.getItem(STORAGE_KEY);
-      if (savedId) {
-        const found = BANGLADESH_DISTRICTS.find((d) => d.id === savedId);
-        if (found) {
-          setCurrentDistrict(found);
-        }
-      }
-    } catch {
-      // ignore
+  // `quiet` is for the automatic attempt on first visit: if it fails we just stay on Dhaka.
+  const runDetection = useCallback((quiet: boolean) => {
+    if (!('geolocation' in navigator)) {
+      if (!quiet) setDetectError('Location is not available in this browser.');
+      return;
     }
 
-    // 2. Initial auto-detection
-    detectLocation();
+    const startedAt = pickCount.current;
+    setIsDetecting(true);
+    setDetectError(null);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setIsDetecting(false);
+        if (pickCount.current !== startedAt) return;
+        if (!isInBangladesh(coords.latitude, coords.longitude)) {
+          if (!quiet) setDetectError('Your location looks to be outside Bangladesh. Pick a district from the list.');
+          return;
+        }
+        const nearest = findNearestDistrict(coords.latitude, coords.longitude);
+        setCurrentDistrict(nearest);
+        save(nearest.id);
+      },
+      (err) => {
+        setIsDetecting(false);
+        if (quiet) return;
+        setDetectError(
+          err.code === err.PERMISSION_DENIED
+            ? 'Location permission was denied. Pick a district from the list.'
+            : 'Could not get your location. Pick a district from the list.'
+        );
+      },
+      { timeout: 8000, maximumAge: 10 * 60 * 1000 }
+    );
   }, []);
 
-  const setDistrictById = (districtId: string) => {
-    const found = BANGLADESH_DISTRICTS.find((d) => d.id === districtId);
-    if (found) {
-      setCurrentDistrict(found);
-      setDetectedAutomatically(false);
-      try {
-        localStorage.setItem(STORAGE_KEY, found.id);
-      } catch {
-        // ignore
-      }
+  const detectLocation = useCallback(() => runDetection(false), [runDetection]);
+
+  useEffect(() => {
+    const saved = readSaved();
+    if (saved) {
+      setCurrentDistrict(saved);
+    } else {
+      // First visit: try to guess the district. Later visits keep what was saved.
+      runDetection(true);
     }
-  };
+  }, [runDetection]);
+
+  const setDistrictById = useCallback((districtId: string) => {
+    const found = BANGLADESH_DISTRICTS.find((d) => d.id === districtId);
+    if (!found) return;
+    pickCount.current += 1;
+    setDetectError(null);
+    setCurrentDistrict(found);
+    save(found.id);
+  }, []);
 
   return (
-    <LocationContext.Provider
-      value={{
-        currentDistrict,
-        setDistrictById,
-        allDistricts: BANGLADESH_DISTRICTS,
-        isDetecting,
-        detectedAutomatically,
-        detectLocation,
-      }}
-    >
+    <LocationContext.Provider value={{ currentDistrict, setDistrictById, isDetecting, detectError, detectLocation }}>
       {children}
     </LocationContext.Provider>
   );

@@ -1,21 +1,23 @@
-export interface ScheduleItem {
-  serial: number;
-  category: 'rahmat' | 'magfirat' | 'nazwat';
-  date: string;
-  shortDate: string;
-  day: string;
-  sehri: string;
-  fajar: string;
-  ifter: string;
+export type Ashra = 'rahmat' | 'magfirat' | 'najat';
+
+export interface ScheduleDay {
+  day: number; // 1–30
+  ashra: Ashra;
+  isoDate: string; // "2027-02-09"
+  dateLabel: string; // "9 February 2027"
+  weekday: string; // "Tuesday"
+  sehri: string; // "5:18 AM"
+  fajr: string; // "5:21 AM"
+  iftar: string; // "5:52 PM"
 }
 
-export interface DoaItem {
-  serial: number;
+export interface Dua {
+  id: number;
   title: string;
   description: string;
-  arabic_doa: string;
+  arabic: string;
   transliteration: string;
-  translate: string;
-  translate_bn?: string;
-  tag?: 'fasting' | 'iftar' | 'istighfar';
+  translation: string;
+  translationBn?: string;
+  tag: 'sehri' | 'iftar' | 'istighfar';
 }
