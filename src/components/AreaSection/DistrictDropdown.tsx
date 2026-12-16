@@ -295,7 +295,7 @@ const DistrictDropdown: React.FC = () => {
 
           {/* Footer Info */}
           <div className="panel-footer">
-            <span>Official Islamic Foundation Bangladesh timing adjustments</span>
+            <span>Official Islamic Foundation Bangladesh 2027 (1448 AH) schedules</span>
           </div>
         </div>
       )}

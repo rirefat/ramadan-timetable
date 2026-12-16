@@ -55,10 +55,10 @@ const TopBanner: React.FC<TopBannerProps> = ({ scheduleData }) => {
 
   const ramadanSerial = activeItem?.serial || 1;
   const sehri = activeItem?.sehri || '5:18 AM';
-  const fajar = activeItem?.fajar || '5:19 AM';
-  const ifter = activeItem?.ifter || '5:51 PM';
-  const displayDate = isTodayInRamadan ? `${date} ${month} ${year}` : (activeItem?.date || '8 February 2027');
-  const displayDay = isTodayInRamadan ? day : (activeItem?.day || 'Monday');
+  const fajar = activeItem?.fajar || '5:21 AM';
+  const ifter = activeItem?.ifter || '5:52 PM';
+  const displayDate = isTodayInRamadan ? `${date} ${month} ${year}` : (activeItem?.date || '9 February 2027');
+  const displayDay = isTodayInRamadan ? day : (activeItem?.day || 'Tuesday');
 
   return (
     <div className='top-banner'>
@@ -118,7 +118,7 @@ const TopBanner: React.FC<TopBannerProps> = ({ scheduleData }) => {
           <div className="timing-slot slot-fajar">
             <div className="slot-label-group">
               <span className="slot-indicator dot-fajar" />
-              <span className="slot-name">Fajar (Dawn)</span>
+              <span className="slot-name">Fajar Azan</span>
             </div>
             <span className="slot-time">{fajar}</span>
           </div>
