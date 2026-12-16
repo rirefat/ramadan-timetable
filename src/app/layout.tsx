@@ -27,7 +27,7 @@ export const viewport: Viewport = {
 
 // Runs before the first paint so a dark-mode visitor never sees a flash of the
 // light theme. Uses the saved choice, otherwise the device setting.
-// Keep the storage key and colours in sync with ThemeToggle.tsx.
+// Keep the storage key and colours in sync with src/hooks/useTheme.ts.
 const themeScript = `(function () {
   try {
     var t = localStorage.getItem('ramadan_timetable_theme');

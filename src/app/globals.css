@@ -2191,87 +2191,336 @@ body {
 }
 
 /* ==========================================================================
-   Theme toggle (next to the clock) and the light/dark switch animation
+   Quick menu: crescent-moon button whose options open out like a constellation
    ========================================================================== */
-.theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  margin-left: 0.6rem;
+.quick-menu {
+  --qm-size: 52px;
+  --qm-star: 44px;
+  --qm-right: 30px;
+  --qm-bottom: 30px;
+  --qm-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* soft glow spreading from the corner while the menu is open; tap it to close */
+.quick-menu-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 998;
+  background: radial-gradient(circle at calc(100% - 56px) calc(100% - 56px), rgba(106, 116, 201, 0.22), rgba(30, 41, 59, 0.08) 45%, transparent 75%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.quick-menu.open .quick-menu-veil {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.quick-moon {
+  position: fixed;
+  right: var(--qm-right);
+  bottom: var(--qm-bottom);
+  z-index: 1001;
+  width: var(--qm-size);
+  height: var(--qm-size);
   padding: 0;
   border: none;
-  border-radius: 10px;
-  background-color: rgba(239, 242, 249, 0.91);
-  color: #6a74c9;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  flex-shrink: 0;
-  transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
+  color: #fde68a;
+  background: radial-gradient(circle at 30% 25%, #8b94df 0%, #6a74c9 45%, #4c56a8 100%);
+  box-shadow: 0 8px 22px -6px rgba(106, 116, 201, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.25) inset;
+  animation: qm-breathe 4s ease-in-out infinite;
+  transition: transform 0.3s var(--qm-spring), box-shadow 0.3s ease;
 }
 
-.theme-toggle:hover {
-  box-shadow: 0 0 0 3px rgba(239, 242, 249, 0.25), 0 0 18px rgba(253, 230, 138, 0.35);
+.quick-moon:hover {
+  transform: translateY(-2px) scale(1.04);
 }
 
-.theme-toggle:active {
+.quick-moon:active {
+  transform: scale(0.94);
+}
+
+.quick-moon:focus-visible,
+.quick-star-btn:focus-visible {
+  outline: 2px solid #f59e0b;
+  outline-offset: 3px;
+}
+
+@keyframes qm-breathe {
+  0%, 100% { box-shadow: 0 8px 22px -6px rgba(106, 116, 201, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.25) inset, 0 0 0 0 rgba(106, 116, 201, 0.35); }
+  50% { box-shadow: 0 8px 22px -6px rgba(106, 116, 201, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.25) inset, 0 0 0 9px rgba(106, 116, 201, 0); }
+}
+
+/* a tiny star circling the moon while the menu is closed */
+.quick-moon-orbit {
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  animation: qm-orbit 7s linear infinite;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.quick-moon-orbit::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: #fde68a;
+  box-shadow: 0 0 6px 1px rgba(253, 230, 138, 0.9);
+}
+
+@keyframes qm-orbit {
+  to { transform: rotate(360deg); }
+}
+
+.quick-moon-crescent,
+.quick-moon-close {
+  position: absolute;
+  transition: transform 0.5s var(--qm-spring), opacity 0.3s ease;
+}
+
+.quick-moon-crescent {
+  filter: drop-shadow(0 0 4px rgba(253, 230, 138, 0.55));
+}
+
+.quick-moon-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: qm-twinkle 2.6s ease-in-out infinite;
+}
+
+@keyframes qm-twinkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.55); }
+}
+
+.quick-moon-close {
+  color: #ffffff;
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.4);
+}
+
+.quick-menu.open .quick-moon {
+  animation: none;
+}
+
+.quick-menu.open .quick-moon-orbit {
+  opacity: 0;
+}
+
+.quick-menu.open .quick-moon-crescent {
+  opacity: 0;
+  transform: rotate(120deg) scale(0.4);
+}
+
+.quick-menu.open .quick-moon-close {
+  opacity: 1;
+  transform: rotate(0) scale(1);
+}
+
+/* constellation line; drawn from the moon's centre */
+.quick-menu-lines {
+  position: fixed;
+  right: calc(var(--qm-right) + var(--qm-size) / 2);
+  bottom: calc(var(--qm-bottom) + var(--qm-size) / 2);
+  z-index: 999;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.quick-menu-lines path {
+  fill: none;
+  stroke: rgba(106, 116, 201, 0.55);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.35s ease;
+}
+
+.quick-menu.open .quick-menu-lines path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.7s cubic-bezier(0.65, 0, 0.35, 1) 0.08s;
+}
+
+/* faint halo ring behind each star */
+.quick-menu-lines circle {
+  fill: none;
+  stroke: rgba(106, 116, 201, 0.18);
+  stroke-width: 1;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.4);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.quick-menu.open .quick-menu-lines circle {
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 0.4s ease 0.35s, transform 0.6s var(--qm-spring) 0.35s;
+}
+
+.quick-menu-stars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.quick-star {
+  position: fixed;
+  right: calc(var(--qm-right) + (var(--qm-size) - var(--qm-star)) / 2);
+  bottom: calc(var(--qm-bottom) + (var(--qm-size) - var(--qm-star)) / 2);
+  z-index: 1000;
+  width: var(--qm-star);
+  height: var(--qm-star);
+  visibility: hidden;
+  opacity: 0;
+  transform: translate(0, 0) scale(0.2) rotate(-120deg);
+  /* closing: fold back into the moon, last star first */
+  transition: transform 0.3s ease calc((3 - var(--i)) * 0.03s), opacity 0.2s ease calc((3 - var(--i)) * 0.03s),
+    visibility 0s linear 0.45s;
+}
+
+.quick-menu.open .quick-star {
+  visibility: visible;
+  opacity: 1;
+  transform: translate(var(--x), var(--y)) scale(1) rotate(0);
+  transition: transform 0.55s var(--qm-spring) calc(var(--i) * 0.07s), opacity 0.25s ease calc(var(--i) * 0.07s),
+    visibility 0s;
+}
+
+.quick-star-btn {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background-color: #ffffff;
+  color: #6a74c9;
+  border: 1px solid #dbe2f1;
+  box-shadow: 0 4px 14px rgba(106, 116, 201, 0.28);
+  transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, transform 0.3s var(--qm-spring);
+}
+
+.quick-star-btn:hover {
+  background-color: #6a74c9;
+  color: #ffffff;
+  transform: scale(1.1);
+  box-shadow: 0 0 0 4px rgba(106, 116, 201, 0.15), 0 6px 18px rgba(106, 116, 201, 0.4);
+}
+
+.quick-star-btn:active {
   transform: scale(0.92);
 }
 
-.theme-toggle:focus-visible {
-  outline: 2px solid #fde68a;
-  outline-offset: 2px;
+/* each star twinkles a little, out of step with the others */
+.quick-menu.open .quick-star-btn {
+  animation: qm-star-glow 3.2s ease-in-out calc(0.8s + var(--i) * 0.45s) infinite;
 }
 
-.theme-toggle svg {
+@keyframes qm-star-glow {
+  0%, 100% { box-shadow: 0 4px 14px rgba(106, 116, 201, 0.28); }
+  50% { box-shadow: 0 4px 14px rgba(106, 116, 201, 0.28), 0 0 16px 2px rgba(253, 230, 138, 0.55); }
+}
+
+.quick-star-btn.busy svg {
+  animation: qm-orbit 1.2s linear infinite;
+}
+
+.quick-star-label {
+  position: absolute;
+  right: calc(100% + 10px);
+  top: 50%;
+  white-space: nowrap;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #3b4382;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid #dbe2f1;
+  box-shadow: 0 4px 12px rgba(106, 116, 201, 0.14);
+  opacity: 0;
+  transform: translate(8px, -50%);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  pointer-events: none;
+}
+
+.quick-menu.open .quick-star-label {
+  opacity: 1;
+  transform: translate(0, -50%);
+  transition: opacity 0.3s ease calc(0.25s + var(--i) * 0.07s), transform 0.4s var(--qm-spring) calc(0.25s + var(--i) * 0.07s);
+}
+
+/* sun -> moon morph used by the theme star */
+.sunmoon {
   overflow: visible;
-  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.theme-toggle:hover svg {
-  transform: rotate(18deg);
-}
-
-/* sun -> moon morph */
-.theme-toggle-core {
+.sunmoon-core {
   transform-box: fill-box;
   transform-origin: center;
-  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.6s var(--qm-spring, ease);
 }
 
-.theme-toggle-cutout {
-  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+.sunmoon-cutout {
+  transition: transform 0.6s var(--qm-spring, ease);
 }
 
-.theme-toggle-rays {
+.sunmoon-rays {
   transform-origin: 12px 12px;
-  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
+  transition: transform 0.6s var(--qm-spring, ease), opacity 0.35s ease;
 }
 
-html[data-theme='dark'] .theme-toggle {
-  background-color: rgba(14, 20, 48, 0.82);
-  color: #f3c46b;
-  box-shadow: 0 0 0 1px rgba(148, 160, 255, 0.22);
-}
-
-html[data-theme='dark'] .theme-toggle:hover {
-  box-shadow: 0 0 0 1px rgba(243, 196, 107, 0.45), 0 0 18px rgba(243, 196, 107, 0.35);
-}
-
-html[data-theme='dark'] .theme-toggle-core {
+html[data-theme='dark'] .sunmoon-core {
   transform: scale(1.7);
 }
 
-html[data-theme='dark'] .theme-toggle-cutout {
+html[data-theme='dark'] .sunmoon-cutout {
   transform: translate(-7px, -3px);
 }
 
-html[data-theme='dark'] .theme-toggle-rays {
+html[data-theme='dark'] .sunmoon-rays {
   transform: rotate(90deg) scale(0);
   opacity: 0;
 }
 
-/* The circular reveal is drawn by ThemeToggle.tsx; switch off the default cross-fade. */
+/* The scroll-to-top button moves beside the moon so the two don't overlap. */
+.scroll-to-top-btn {
+  right: calc(30px + 52px + 14px);
+  bottom: 34px;
+}
+
+@media screen and (max-width: 650px) {
+  .quick-menu {
+    --qm-size: 48px;
+    --qm-star: 42px;
+    --qm-right: 18px;
+    --qm-bottom: 20px;
+  }
+
+  .scroll-to-top-btn {
+    right: calc(18px + 48px + 12px);
+    bottom: 23px;
+  }
+}
+
+/* The circular theme reveal is drawn by useTheme.ts; switch off the default cross-fade. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -2287,18 +2536,25 @@ html.theme-fading *::after {
     fill 0.5s ease, stroke 0.5s ease !important;
 }
 
-@media screen and (max-width: 1024px) {
-  .theme-toggle {
-    width: 2rem;
-    height: 2rem;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .theme-toggle svg,
-  .theme-toggle-core,
-  .theme-toggle-cutout,
-  .theme-toggle-rays {
-    transition: none;
+  .quick-moon,
+  .quick-moon-orbit,
+  .quick-moon-sparkle,
+  .quick-menu.open .quick-star-btn,
+  .quick-star-btn.busy svg {
+    animation: none;
+  }
+
+  .quick-star,
+  .quick-menu.open .quick-star,
+  .quick-star-label,
+  .quick-menu.open .quick-star-label,
+  .quick-menu-lines path,
+  .quick-menu.open .quick-menu-lines path,
+  .sunmoon-core,
+  .sunmoon-cutout,
+  .sunmoon-rays {
+    transition-duration: 0s;
+    transition-delay: 0s;
   }
 }
