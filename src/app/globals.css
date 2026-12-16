@@ -454,10 +454,20 @@ body {
 }
 
 .top-right-card .countdown-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
   font-size: 0.95rem;
   font-weight: 700;
   color: #6a74c9;
   font-variant-numeric: tabular-nums;
+}
+
+.top-right-card .countdown-unit {
+  margin-left: 1px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #94a3b8;
 }
 
 /* ==========================================================================

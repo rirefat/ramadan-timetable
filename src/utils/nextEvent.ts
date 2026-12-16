@@ -18,13 +18,39 @@ export function findNextEvent(schedule: ScheduleDay[], now: number): NextEvent |
   return null;
 }
 
-/** "02:14:09", or "54 days" when it's more than a day away. */
-export function formatCountdown(ms: number): string {
+export interface CountdownPart {
+  value: string;
+  unit?: string;
+}
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/**
+ * Within a day: a single "02:14:09" part.
+ * Further away: "54d 11h 32m 08s" as separate parts so the units can be styled.
+ */
+export function countdownParts(ms: number): CountdownPart[] {
   const totalSeconds = Math.max(0, Math.floor(ms / 1000));
-  const days = Math.floor(totalSeconds / 86400);
-  if (days >= 1) return `${days} day${days > 1 ? 's' : ''}`;
-  const h = Math.floor(totalSeconds / 3600);
+  const d = Math.floor(totalSeconds / 86400);
+  const h = Math.floor((totalSeconds % 86400) / 3600);
   const m = Math.floor((totalSeconds % 3600) / 60);
   const s = totalSeconds % 60;
-  return [h, m, s].map((n) => String(n).padStart(2, '0')).join(':');
+
+  if (d === 0) return [{ value: `${pad(h)}:${pad(m)}:${pad(s)}` }];
+  return [
+    { value: String(d), unit: 'd' },
+    { value: pad(h), unit: 'h' },
+    { value: pad(m), unit: 'm' },
+    { value: pad(s), unit: 's' },
+  ];
+}
+
+/** Plain-text version, e.g. for screen readers: "54 days 11 hours 32 minutes". */
+export function countdownLabel(ms: number): string {
+  const totalMinutes = Math.max(0, Math.floor(ms / 60000));
+  const d = Math.floor(totalMinutes / 1440);
+  const h = Math.floor((totalMinutes % 1440) / 60);
+  const m = totalMinutes % 60;
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  return [d && plural(d, 'day'), (d || h) && plural(h, 'hour'), plural(m, 'minute')].filter(Boolean).join(' ');
 }

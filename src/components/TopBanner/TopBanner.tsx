@@ -5,7 +5,7 @@ import { BsFillMoonStarsFill } from 'react-icons/bs';
 import { ScheduleDay } from '@/types';
 import { useNow } from '@/hooks/useNow';
 import { dhakaClock, dhakaDateKey } from '@/utils/dhakaTime';
-import { findNextEvent, formatCountdown } from '@/utils/nextEvent';
+import { countdownLabel, countdownParts, findNextEvent } from '@/utils/nextEvent';
 import CelestialCanvas from '@/components/Animations/CelestialCanvas';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -30,10 +30,10 @@ const TopBanner: React.FC<TopBannerProps> = ({ schedule }) => {
   const next = now ? findNextEvent(schedule, now.getTime()) : null;
   const msLeft = next && now ? next.at - now.getTime() : 0;
 
-  let countdownLabel = '';
+  let eventLabel = '';
   if (next) {
-    if (before) countdownLabel = msLeft > DAY_MS ? 'Ramadan starts in' : 'First Sehri ends in';
-    else countdownLabel = next.kind === 'sehri' ? 'Sehri ends in' : 'Iftar in';
+    if (before) eventLabel = msLeft > DAY_MS ? 'Ramadan starts in' : 'First Sehri ends in';
+    else eventLabel = next.kind === 'sehri' ? 'Sehri ends in' : 'Iftar in';
   }
 
   let badge = 'Day 1 Preview';
@@ -56,7 +56,7 @@ const TopBanner: React.FC<TopBannerProps> = ({ schedule }) => {
           </span>
           <h1>Ramadan Kareem</h1>
         </div>
-        <h3>SAHRI AND IFTAR TIME SCHEDULE</h3>
+        <h3>SAHRI AND IFTAR TIME SCHEDULE 2027</h3>
         <p>"O you who have believed, decreed upon you is fasting as it was decreed upon those before you that you may become righteous" <strong>-- Surat Al-Baqarah 2:183</strong></p>
       </div>
 
@@ -108,8 +108,15 @@ const TopBanner: React.FC<TopBannerProps> = ({ schedule }) => {
 
         {next && (
           <div className="schedule-countdown-row">
-            <span className="countdown-label">{countdownLabel}</span>
-            <span className="countdown-value">{formatCountdown(msLeft)}</span>
+            <span className="countdown-label">{eventLabel}</span>
+            <span className="countdown-value" role="timer" aria-label={countdownLabel(msLeft)}>
+              {countdownParts(msLeft).map((part) => (
+                <span key={part.unit ?? 'clock'} className="countdown-part">
+                  {part.value}
+                  {part.unit && <small className="countdown-unit">{part.unit}</small>}
+                </span>
+              ))}
+            </span>
           </div>
         )}
       </div>
