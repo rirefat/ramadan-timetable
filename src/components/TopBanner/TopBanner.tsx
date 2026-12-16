@@ -7,6 +7,7 @@ import { useNow } from '@/hooks/useNow';
 import { dhakaClock, dhakaDateKey } from '@/utils/dhakaTime';
 import { countdownLabel, countdownParts, findNextEvent } from '@/utils/nextEvent';
 import CelestialCanvas from '@/components/Animations/CelestialCanvas';
+import ThemeToggle from '@/components/ThemeToggle/ThemeToggle';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -50,6 +51,7 @@ const TopBanner: React.FC<TopBannerProps> = ({ schedule }) => {
           {/* nbsp keeps the box its full height before the clock starts */}
           <h4 className='current-time'>{now ? dhakaClock(now) : '\u00a0'}</h4>
           <img src="/img/red-dot.webp" alt="" width={112} height={112} decoding="async" />
+          <ThemeToggle />
         </div>
         <div className="hero-calligraphy-wrap">
           <span className="hero-calligraphy-arabic" dir="rtl" lang="ar">
