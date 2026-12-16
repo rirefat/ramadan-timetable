@@ -47,8 +47,9 @@ const TopBanner: React.FC<TopBannerProps> = ({ schedule }) => {
 
       <div className="top-left">
         <div className="current-time-section">
-          <h4 className='current-time'>{now ? dhakaClock(now) : ''}</h4>
-          <img src="/img/2-red-dot.gif" alt="" />
+          {/* nbsp keeps the box its full height before the clock starts */}
+          <h4 className='current-time'>{now ? dhakaClock(now) : '\u00a0'}</h4>
+          <img src="/img/red-dot.webp" alt="" width={112} height={112} decoding="async" />
         </div>
         <div className="hero-calligraphy-wrap">
           <span className="hero-calligraphy-arabic" dir="rtl" lang="ar">
@@ -106,17 +107,23 @@ const TopBanner: React.FC<TopBannerProps> = ({ schedule }) => {
           </div>
         </div>
 
-        {next && (
+        {/* Rendered with a placeholder before the clock starts, so the card (the
+            largest element on the page) doesn't change height after loading. */}
+        {(!now || next) && (
           <div className="schedule-countdown-row">
-            <span className="countdown-label">{eventLabel}</span>
-            <span className="countdown-value" role="timer" aria-label={countdownLabel(msLeft)}>
-              {countdownParts(msLeft).map((part) => (
-                <span key={part.unit ?? 'clock'} className="countdown-part">
-                  {part.value}
-                  {part.unit && <small className="countdown-unit">{part.unit}</small>}
-                </span>
-              ))}
-            </span>
+            <span className="countdown-label">{next ? eventLabel : 'Next'}</span>
+            {next ? (
+              <span className="countdown-value" role="timer" aria-label={countdownLabel(msLeft)}>
+                {countdownParts(msLeft).map((part) => (
+                  <span key={part.unit ?? 'clock'} className="countdown-part">
+                    {part.value}
+                    {part.unit && <small className="countdown-unit">{part.unit}</small>}
+                  </span>
+                ))}
+              </span>
+            ) : (
+              <span className="countdown-value">--</span>
+            )}
           </div>
         )}
       </div>

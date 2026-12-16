@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { memo, useEffect, useRef } from 'react';
 
 interface Particle {
   x: number;
@@ -310,15 +310,12 @@ const CelestialCanvas: React.FC = () => {
     };
 
     // Main Animation Loop
-    let lastTime = performance.now();
 
     const animate = (currentTime: number) => {
       animationFrameId = requestAnimationFrame(animate);
 
       if (!isVisible) return;
 
-      const delta = currentTime - lastTime;
-      lastTime = currentTime;
 
       // Clear canvas
       ctx.clearRect(0, 0, width, height);
@@ -439,9 +436,27 @@ const CelestialCanvas: React.FC = () => {
       }
     };
 
-    animationFrameId = requestAnimationFrame(animate);
+    // The sky is decoration, so it waits until the page has loaded and the browser
+    // is idle. Otherwise drawing every frame competes with the first render.
+    const hasIdleCallback = typeof window.requestIdleCallback === 'function'; // missing in Safari
+    let idleHandle: number | undefined;
+    const start = () => {
+      animationFrameId = requestAnimationFrame(animate);
+    };
+    const scheduleStart = () => {
+      idleHandle = hasIdleCallback
+        ? window.requestIdleCallback(start, { timeout: 2000 })
+        : window.setTimeout(start, 300);
+    };
+    if (document.readyState === 'complete') scheduleStart();
+    else window.addEventListener('load', scheduleStart, { once: true });
 
     return () => {
+      window.removeEventListener('load', scheduleStart);
+      if (idleHandle !== undefined) {
+        if (hasIdleCallback) window.cancelIdleCallback(idleHandle);
+        else window.clearTimeout(idleHandle);
+      }
       cancelAnimationFrame(animationFrameId);
       window.removeEventListener('resize', resizeCanvas);
       document.removeEventListener('visibilitychange', onVisibilityChange);
@@ -461,4 +476,5 @@ const CelestialCanvas: React.FC = () => {
   );
 };
 
-export default CelestialCanvas;
+// memo: the banner re-renders every second for the clock; the canvas doesn't need to.
+export default memo(CelestialCanvas);

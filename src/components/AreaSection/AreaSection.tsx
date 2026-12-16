@@ -11,7 +11,7 @@ const AreaSection: React.FC = () => {
     <>
       <div className="area-section">
         <div className="location">
-          <img src="/img/2-location.gif" alt="Current Location" />
+          <img src="/img/location.webp" alt="Current Location" width={96} height={96} decoding="async" />
           <h3>{currentDistrict.name}</h3>
         </div>
         <div className="area-selection">
