@@ -2317,77 +2317,6 @@ body {
   display: block;
 }
 
-/* 4. Scroll Progress Chaser Bar */
-.scroll-progress-chaser {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 3.5px;
-  z-index: 9999;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.scroll-progress-chaser.visible {
-  opacity: 1;
-}
-
-.progress-chaser-track {
-  width: 100%;
-  height: 100%;
-  background: rgba(106, 116, 201, 0.12);
-  position: relative;
-}
-
-.progress-chaser-bar {
-  height: 100%;
-  background: linear-gradient(90deg, #6a74c9 0%, #818cf8 50%, #10b981 100%);
-  position: relative;
-  transition: width 0.05s linear;
-  box-shadow: 0 0 8px rgba(106, 116, 201, 0.5);
-}
-
-.progress-chaser-head {
-  position: absolute;
-  right: -4px;
-  top: -4px;
-  width: 11px;
-  height: 11px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.chaser-orb-core {
-  width: 7px;
-  height: 7px;
-  background: #ffffff;
-  border-radius: 50%;
-  box-shadow: 0 0 6px #ffffff, 0 0 12px #6a74c9;
-}
-
-.chaser-orb-glow {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background: rgba(106, 116, 201, 0.4);
-  animation: orbGlowPulse 1.8s ease-in-out infinite;
-}
-
-@keyframes orbGlowPulse {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 0.6;
-  }
-  50% {
-    transform: scale(2);
-    opacity: 0;
-  }
-}
-
 @media screen and (max-width: 768px) {
   .calligraphy-flank {
     width: 140px;
@@ -2396,13 +2325,6 @@ body {
   .top-banner .banner-calligraphy-texture {
     width: 80%;
     opacity: 0.06;
-  }
-}
-
-/* Accessibility: Respect Reduced Motion Preferences */
-@media (prefers-reduced-motion: reduce) {
-  .chaser-orb-glow {
-    animation: none !important;
   }
 }
 

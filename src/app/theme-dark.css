@@ -731,23 +731,6 @@ html[data-theme='dark'] .scroll-to-top-btn:hover {
   box-shadow: 0 0 22px -4px rgba(106, 116, 201, 0.7);
 }
 
-html[data-theme='dark'] .progress-chaser-track {
-  background: rgba(143, 152, 238, 0.1);
-}
-
-html[data-theme='dark'] .progress-chaser-bar {
-  background: linear-gradient(90deg, #6a74c9 0%, #8f98ee 50%, #f3c46b 100%);
-  box-shadow: 0 0 10px rgba(143, 152, 238, 0.6);
-}
-
-html[data-theme='dark'] .chaser-orb-core {
-  box-shadow: 0 0 6px #fff, 0 0 14px var(--d-gold);
-}
-
-html[data-theme='dark'] .chaser-orb-glow {
-  background: rgba(243, 196, 107, 0.35);
-}
-
 /* ---------- Quick menu ---------- */
 
 html[data-theme='dark'] .quick-menu-veil {

@@ -6,7 +6,6 @@ import MainBody from '@/components/MainBody/MainBody';
 import Footer from '@/components/Footer/Footer';
 import ScrollToTop from '@/components/ScrollToTop/ScrollToTop';
 import QuickMenu from '@/components/QuickMenu/QuickMenu';
-import ScrollProgressChaser from '@/components/Animations/ScrollProgressChaser';
 import CalligraphyBackground from '@/components/IslamicCalligraphy/CalligraphyBackground';
 import { getScheduleForDistrict } from '@/data/schedule2027';
 import { DUAS } from '@/data/duas';
@@ -25,7 +24,6 @@ export default function Home() {
   return (
     <div className='main-container'>
       <CalligraphyBackground />
-      <ScrollProgressChaser />
       <TopBanner schedule={schedule} district={currentDistrict} />
       <MainBody schedule={schedule} duas={DUAS} todayIso={todayIso} />
       <Footer />
