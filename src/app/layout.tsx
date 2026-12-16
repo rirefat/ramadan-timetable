@@ -24,7 +24,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${quicksand.variable} ${amiri.variable}`}>
       <body>
-        <LocationProvider>{children}</LocationProvider>
+        <LocationProvider>
+          <div id="root">{children}</div>
+        </LocationProvider>
       </body>
     </html>
   );

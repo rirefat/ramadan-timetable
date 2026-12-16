@@ -1,188 +1,310 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, LocateFixed, MapPin, Search, X } from 'lucide-react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useLocation } from '@/context/LocationContext';
 import { BANGLADESH_DISTRICTS, District } from '@/data/districtsData';
 import { getOffsetFromDhaka } from '@/data/schedule2027';
 
-const DIVISIONS: { id: string; bn: string }[] = [
-  { id: 'Dhaka', bn: 'ঢাকা' },
-  { id: 'Chattogram', bn: 'চট্টগ্রাম' },
-  { id: 'Rajshahi', bn: 'রাজশাহী' },
-  { id: 'Khulna', bn: 'খুলনা' },
-  { id: 'Barishal', bn: 'বরিশাল' },
-  { id: 'Sylhet', bn: 'সিলেট' },
-  { id: 'Rangpur', bn: 'রংপুর' },
-  { id: 'Mymensingh', bn: 'ময়মনসিংহ' },
+interface DivisionItem {
+  id: string;
+  name: string;
+  bn: string;
+}
+
+const DIVISIONS: DivisionItem[] = [
+  { id: 'All', name: 'All', bn: 'সব' },
+  { id: 'Dhaka', name: 'Dhaka', bn: 'ঢাকা' },
+  { id: 'Chattogram', name: 'Chattogram', bn: 'চট্টগ্রাম' },
+  { id: 'Rajshahi', name: 'Rajshahi', bn: 'রাজশাহী' },
+  { id: 'Khulna', name: 'Khulna', bn: 'খুলনা' },
+  { id: 'Barishal', name: 'Barishal', bn: 'বরিশাল' },
+  { id: 'Sylhet', name: 'Sylhet', bn: 'সিলেট' },
+  { id: 'Rangpur', name: 'Rangpur', bn: 'রংপুর' },
+  { id: 'Mymensingh', name: 'Mymensingh', bn: 'ময়মনসিংহ' },
 ];
 
+const DIVISION_BN_MAP: Record<string, string> = {
+  Dhaka: 'ঢাকা',
+  Chattogram: 'চট্টগ্রাম',
+  Rajshahi: 'রাজশাহী',
+  Khulna: 'খুলনা',
+  Barishal: 'বরিশাল',
+  Sylhet: 'সিলেট',
+  Rangpur: 'রংপুর',
+  Mymensingh: 'ময়মনসিংহ',
+};
+
+// The difference from Dhaka isn't fixed; it drifts by a few minutes over the month,
+// so each district shows the range taken from the official tables.
 const OFFSETS = Object.fromEntries(BANGLADESH_DISTRICTS.map((d) => [d.id, getOffsetFromDhaka(d.id)]));
 
-const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
-const formatRange = ([min, max]: [number, number]) => (min === max ? signed(min) : `${signed(min)} to ${signed(max)}`);
+const formatRange = ([min, max]: [number, number]) => {
+  const signed = (n: number) => (n >= 0 ? `+${n}` : `${n}`);
+  return min === max ? `${signed(min)}m` : `${signed(min)}~${signed(max)}m`;
+};
 
-function matches(d: District, query: string): boolean {
-  if (!query) return true;
-  const divisionBn = DIVISIONS.find((x) => x.id === d.division)?.bn ?? '';
-  return [d.name.toLowerCase(), d.bnName, d.division.toLowerCase(), divisionBn].some((s) => s.includes(query));
-}
+const allDistricts = BANGLADESH_DISTRICTS;
 
 const DistrictDropdown: React.FC = () => {
   const { currentDistrict, setDistrictById, isDetecting, detectLocation } = useLocation();
   const [isOpen, setIsOpen] = useState(false);
-  const [query, setQuery] = useState('');
-  const [division, setDivision] = useState<string | null>(null);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const searchRef = useRef<HTMLInputElement>(null);
-  const listRef = useRef<HTMLUListElement>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedDivision, setSelectedDivision] = useState('All');
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
+  // Close on click outside or Escape key
   useEffect(() => {
-    if (!isOpen) return;
-
-    const onPointerDown = (e: MouseEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setIsOpen(false);
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsOpen(false);
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
     };
 
-    document.addEventListener('mousedown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
-    searchRef.current?.focus();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+      }
+    };
+
+    if (isOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('keydown', handleKeyDown);
+      // Auto-focus search input when opened
+      setTimeout(() => {
+        searchInputRef.current?.focus();
+      }, 50);
+    }
+
     return () => {
-      document.removeEventListener('mousedown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen]);
 
-  const filtered = useMemo(() => {
-    const q = query.toLowerCase().trim();
-    return BANGLADESH_DISTRICTS.filter((d) => (!division || d.division === division) && matches(d, q));
-  }, [division, query]);
+  const filteredDistricts = useMemo(() => {
+    return allDistricts.filter((d: District) => {
+      const matchesDivision = selectedDivision === 'All' || d.division === selectedDivision;
+      const q = searchQuery.toLowerCase().trim();
+      const divisionBn = DIVISION_BN_MAP[d.division] || '';
+      const matchesSearch =
+        !q ||
+        d.name.toLowerCase().includes(q) ||
+        d.bnName.includes(q) ||
+        d.division.toLowerCase().includes(q) ||
+        divisionBn.includes(q);
+      return matchesDivision && matchesSearch;
+    });
+  }, [selectedDivision, searchQuery]);
 
-  const choose = (d: District) => {
-    setDistrictById(d.id);
+  const handleSelectDistrict = (district: District) => {
+    setDistrictById(district.id);
     setIsOpen(false);
-    setQuery('');
-  };
-
-  // Up/Down arrows move between the search box and the options.
-  const moveFocus = (e: React.KeyboardEvent) => {
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-    const options = Array.from(listRef.current?.querySelectorAll<HTMLButtonElement>('button') ?? []);
-    if (options.length === 0) return;
-    e.preventDefault();
-    const i = options.indexOf(document.activeElement as HTMLButtonElement);
-    if (e.key === 'ArrowDown') {
-      options[Math.min(i + 1, options.length - 1)].focus();
-    } else if (i <= 0) {
-      searchRef.current?.focus();
-    } else {
-      options[i - 1].focus();
-    }
+    setSearchQuery('');
   };
 
   return (
-    <div className="district-picker" ref={rootRef}>
-      <div className="picker-row">
+    <div className="custom-district-selector" ref={dropdownRef}>
+      {/* Trigger Button */}
+      <div className="selector-trigger-wrapper">
         <button
           type="button"
-          className={`picker-trigger ${isOpen ? 'open' : ''}`}
-          onClick={() => setIsOpen((o) => !o)}
+          onClick={() => setIsOpen(!isOpen)}
+          className={`selector-trigger ${isOpen ? 'active' : ''}`}
           aria-haspopup="listbox"
           aria-expanded={isOpen}
         >
-          <MapPin size={16} aria-hidden="true" />
-          <span className="picker-name">{currentDistrict.name}</span>
-          <span className="picker-bn">{currentDistrict.bnName}</span>
-          <ChevronDown size={16} className="picker-chevron" aria-hidden="true" />
+          <div className="trigger-content">
+            <span className="trigger-pin-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+            </span>
+            <div className="trigger-text">
+              <span className="district-main-name">{currentDistrict.name}</span>
+              <span className="district-bn-tag">{currentDistrict.bnName}</span>
+            </div>
+            <span className="trigger-offset-pill">
+              {formatRange(OFFSETS[currentDistrict.id].sehri)} / {formatRange(OFFSETS[currentDistrict.id].iftar)}
+            </span>
+          </div>
+
+          <span className={`trigger-arrow ${isOpen ? 'rotated' : ''}`}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </span>
         </button>
 
+        {/* GPS Quick Detect Button */}
         <button
           type="button"
-          className="gps-btn"
           onClick={detectLocation}
-          disabled={isDetecting}
-          title="Use my location"
-          aria-label="Use my location"
+          className={`gps-quick-btn ${isDetecting ? 'detecting' : ''}`}
+          title="Auto-detect nearest district via GPS"
+          aria-label="Auto-detect nearest district"
         >
-          {isDetecting ? <span className="spinner" /> : <LocateFixed size={16} />}
+          {isDetecting ? (
+            <span className="radar-spinner"></span>
+          ) : (
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polygon points="12 2 15 8 12 14 9 8 12 2"></polygon>
+            </svg>
+          )}
         </button>
       </div>
 
+      {/* Floating Animated Dropdown Menu */}
       {isOpen && (
-        <div className="picker-panel" onKeyDown={moveFocus}>
-          <label className="picker-search">
-            <Search size={15} aria-hidden="true" />
-            <input
-              ref={searchRef}
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search district (e.g. Khulna, মাগুরা)"
-              aria-label="Search district"
-            />
-            {query && (
-              <button type="button" onClick={() => setQuery('')} aria-label="Clear search">
-                <X size={14} />
-              </button>
-            )}
-          </label>
-
-          <div className="division-filter" role="group" aria-label="Filter by division">
-            <button type="button" className={division === null ? 'active' : ''} onClick={() => setDivision(null)}>
-              All
+        <div className="dropdown-panel animate-pop-in">
+          {/* Panel Header: Auto Detect Banner */}
+          <div className="panel-header">
+            <button
+              type="button"
+              onClick={() => {
+                detectLocation();
+                setIsOpen(false);
+              }}
+              className="auto-detect-card"
+            >
+              <div className="radar-icon-wrap">
+                <span className="radar-ping"></span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+                </svg>
+              </div>
+              <div className="auto-detect-info">
+                <span className="auto-detect-title">Auto-Detect District</span>
+                <span className="auto-detect-subtitle">Use GPS to calibrate timing instantly</span>
+              </div>
             </button>
-            {DIVISIONS.map((d) => (
-              <button
-                key={d.id}
-                type="button"
-                className={division === d.id ? 'active' : ''}
-                onClick={() => setDivision(d.id)}
-              >
-                {d.id}
-              </button>
-            ))}
           </div>
 
-          <p className="offset-legend">Minutes vs Dhaka over the month (Sehri / Iftar)</p>
-
-          <ul className="district-list" role="listbox" ref={listRef} aria-label="Districts">
-            {filtered.map((d) => {
-              const selected = d.id === currentDistrict.id;
-              const offset = OFFSETS[d.id];
-              return (
-                <li key={d.id} role="option" aria-selected={selected}>
-                  <button type="button" className={selected ? 'selected' : ''} onClick={() => choose(d)}>
-                    <span className="district-name">
-                      {d.name} <span className="district-bn">{d.bnName}</span>
-                    </span>
-                    {d.id !== 'dhaka' && (
-                      <span className="district-offset">
-                        {formatRange(offset.sehri)} / {formatRange(offset.iftar)}
-                      </span>
-                    )}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-
-          {filtered.length === 0 && (
-            <p className="no-results">
-              No district matches “{query}”.{' '}
+          {/* Search Box */}
+          <div className="panel-search-box">
+            <svg className="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              ref={searchInputRef}
+              type="text"
+              placeholder="Search district (e.g. Khulna, মাগুরা)..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="search-input"
+            />
+            {searchQuery && (
               <button
                 type="button"
-                onClick={() => {
-                  setQuery('');
-                  setDivision(null);
-                }}
+                onClick={() => setSearchQuery('')}
+                className="clear-search-btn"
+                title="Clear"
               >
-                Clear filters
+                ✕
               </button>
-            </p>
-          )}
+            )}
+          </div>
+
+          {/* Division Filter Section */}
+          <div className="division-section">
+            <div className="division-section-header">
+              <span className="division-section-title">Divisions of Bangladesh</span>
+              {selectedDivision !== 'All' ? (
+                <button
+                  type="button"
+                  onClick={() => setSelectedDivision('All')}
+                  className="division-reset-tag"
+                  title="Clear division filter"
+                >
+                  Show All ({allDistricts.length})
+                </button>
+              ) : (
+                <span className="division-count-badge">8 Divisions</span>
+              )}
+            </div>
+            <div className="division-pills-bar">
+              {DIVISIONS.map((div) => {
+                const isActive = selectedDivision === div.id;
+                return (
+                  <button
+                    key={div.id}
+                    type="button"
+                    onClick={() => setSelectedDivision(div.id)}
+                    className={`division-pill ${isActive ? 'active' : ''}`}
+                    title={`${div.name} Division (${div.bn})`}
+                  >
+                    <span className="div-en">{div.name}</span>
+                    <span className="div-bn">{div.bn}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* District Options List */}
+          <div className="district-list" role="listbox">
+            {filteredDistricts.length > 0 ? (
+              filteredDistricts.map((district) => {
+                const isSelected = district.id === currentDistrict.id;
+                return (
+                  <button
+                    key={district.id}
+                    type="button"
+                    onClick={() => handleSelectDistrict(district)}
+                    className={`district-item ${isSelected ? 'selected' : ''}`}
+                    role="option"
+                    aria-selected={isSelected}
+                  >
+                    <div className="item-names">
+                      <span className="item-en-name">{district.name}</span>
+                      <span className="item-bn-name">({district.bnName})</span>
+                      <span className="item-division-tag">{district.division}</span>
+                    </div>
+
+                    <div className="item-right">
+                      <div className="item-offsets">
+                        <span className="offset-badge sehri">
+                          S: {formatRange(OFFSETS[district.id].sehri)}
+                        </span>
+                        <span className="offset-badge ifter">
+                          I: {formatRange(OFFSETS[district.id].iftar)}
+                        </span>
+                      </div>
+                      {isSelected && (
+                        <span className="check-icon">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                          </svg>
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                );
+              })
+            ) : (
+              <div className="no-results">
+                <p>No district found matching "{searchQuery}"</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setSelectedDivision('All');
+                  }}
+                  className="reset-filter-btn"
+                >
+                  Reset Filters
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Footer Info */}
+          <div className="panel-footer">
+            <span>Official Islamic Foundation Bangladesh 2027 (1448 AH) schedules</span>
+          </div>
         </div>
       )}
     </div>

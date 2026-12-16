@@ -5,6 +5,7 @@ import TopBanner from '@/components/TopBanner/TopBanner';
 import MainBody from '@/components/MainBody/MainBody';
 import Footer from '@/components/Footer/Footer';
 import ScrollToTop from '@/components/ScrollToTop/ScrollToTop';
+import ScrollProgressChaser from '@/components/Animations/ScrollProgressChaser';
 import CalligraphyBackground from '@/components/IslamicCalligraphy/CalligraphyBackground';
 import { getScheduleForDistrict } from '@/data/schedule2027';
 import { DUAS } from '@/data/duas';
@@ -21,11 +22,13 @@ export default function Home() {
   const todayIso = now ? dhakaDateKey(now) : null;
 
   return (
-    <div className="page">
+    <div className='main-container'>
       <CalligraphyBackground />
+      <ScrollProgressChaser />
       <TopBanner schedule={schedule} />
       <MainBody schedule={schedule} duas={DUAS} todayIso={todayIso} />
       <Footer />
+
       <ScrollToTop />
     </div>
   );

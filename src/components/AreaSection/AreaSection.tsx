@@ -5,16 +5,26 @@ import { useLocation } from '@/context/LocationContext';
 import DistrictDropdown from './DistrictDropdown';
 
 const AreaSection: React.FC = () => {
-  const { detectError } = useLocation();
+  const { currentDistrict, detectError } = useLocation();
 
   return (
-    <section className="area-section" aria-label="District">
-      <p className="area-label">Showing times for</p>
-      <DistrictDropdown />
-      {detectError && <p className="area-error" role="status">{detectError}</p>}
-    </section>
+    <>
+      <div className="area-section">
+        <div className="location">
+          <img src="/img/2-location.gif" alt="Current Location" />
+          <h3>{currentDistrict.name}</h3>
+        </div>
+        <div className="area-selection">
+          <DistrictDropdown />
+        </div>
+      </div>
+      {detectError && (
+        <p className="area-detect-note" role="status">
+          {detectError}
+        </p>
+      )}
+    </>
   );
 };
 
 export default AreaSection;
-

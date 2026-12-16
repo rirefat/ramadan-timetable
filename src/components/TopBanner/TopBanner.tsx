@@ -1,8 +1,8 @@
 'use client';
 
 import React from 'react';
+import { BsFillMoonStarsFill } from 'react-icons/bs';
 import { ScheduleDay } from '@/types';
-import { useLocation } from '@/context/LocationContext';
 import { useNow } from '@/hooks/useNow';
 import { dhakaClock, dhakaDateKey } from '@/utils/dhakaTime';
 import { findNextEvent, formatCountdown } from '@/utils/nextEvent';
@@ -10,8 +10,11 @@ import CelestialCanvas from '@/components/Animations/CelestialCanvas';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const TopBanner: React.FC<{ schedule: ScheduleDay[] }> = ({ schedule }) => {
-  const { currentDistrict } = useLocation();
+interface TopBannerProps {
+  schedule: ScheduleDay[];
+}
+
+const TopBanner: React.FC<TopBannerProps> = ({ schedule }) => {
   const now = useNow();
 
   const first = schedule[0];
@@ -21,7 +24,7 @@ const TopBanner: React.FC<{ schedule: ScheduleDay[] }> = ({ schedule }) => {
   const before = todayKey !== null && todayKey < first.isoDate;
   const after = todayKey !== null && todayKey > last.isoDate;
 
-  // Outside Ramadan the card shows the nearest end of the month instead.
+  // Outside Ramadan the card previews day 1 (or shows the last day once it's over).
   const shown = today ?? (after ? last : first);
 
   const next = now ? findNextEvent(schedule, now.getTime()) : null;
@@ -33,62 +36,84 @@ const TopBanner: React.FC<{ schedule: ScheduleDay[] }> = ({ schedule }) => {
     else countdownLabel = next.kind === 'sehri' ? 'Sehri ends in' : 'Iftar in';
   }
 
-  let badge = '';
+  let badge = 'Day 1 Preview';
   if (today) badge = `Ramadan ${today.day}`;
-  else if (before) badge = 'Not started';
-  else if (after) badge = 'Ended';
-
-  const highlight = next && next.day.day === shown.day ? next.kind : null;
+  else if (after) badge = 'Ramadan Ended';
 
   return (
-    <header className="top-banner">
+    <div className='top-banner'>
       <CelestialCanvas />
+      <div className="banner-calligraphy-texture" aria-hidden="true" />
 
-      <div className="banner-intro">
-        <p className="clock" aria-label="Current time in Bangladesh">
-          <span className="clock-dot" aria-hidden="true" />
-          {now ? dhakaClock(now) : ' '}
-        </p>
-        <p className="banner-arabic" lang="ar" dir="rtl">رَمَضَانُ كَرِيمْ</p>
-        <h1>Ramadan Kareem</h1>
-        <p className="banner-subtitle">Sehri &amp; Iftar times for Bangladesh · 1448 AH / 2027</p>
-        <blockquote>
-          “O you who have believed, decreed upon you is fasting as it was decreed upon those before you that
-          you may become righteous.” <cite>Al-Baqarah 2:183</cite>
-        </blockquote>
+      <div className="top-left">
+        <div className="current-time-section">
+          <h4 className='current-time'>{now ? dhakaClock(now) : ''}</h4>
+          <img src="/img/2-red-dot.gif" alt="" />
+        </div>
+        <div className="hero-calligraphy-wrap">
+          <span className="hero-calligraphy-arabic" dir="rtl" lang="ar">
+            رَمَضَانُ كَرِيمْ
+          </span>
+          <h1>Ramadan Kareem</h1>
+        </div>
+        <h3>SAHRI AND IFTAR TIME SCHEDULE</h3>
+        <p>"O you who have believed, decreed upon you is fasting as it was decreed upon those before you that you may become righteous" <strong>-- Surat Al-Baqarah 2:183</strong></p>
       </div>
 
-      <div className="today-card">
-        <div className="today-card-head">
-          <h2>{today ? 'Today' : before ? 'First day' : 'Last day'}</h2>
-          {badge && <span className={`today-badge ${today ? 'live' : ''}`}>{badge}</span>}
+      <div className="top-right-card">
+        <div className="schedule-card-header">
+          <h2 className="schedule-card-title">Today's Schedule</h2>
+          <span className={`schedule-status-badge ${today ? 'active' : 'preview'}`}>
+            <span className="status-dot" />
+            <span>{badge}</span>
+          </span>
         </div>
-        <p className="today-meta">
-          {shown.dateLabel} · {shown.weekday} · {currentDistrict.name}
-        </p>
 
-        <dl className="today-times">
-          <div className={highlight === 'sehri' ? 'next' : ''}>
-            <dt>Sehri ends</dt>
-            <dd>{shown.sehri}</dd>
+        <div className="schedule-date-row">
+          <div className="date-info">
+            <span className="date-main">{shown.dateLabel}</span>
+            <span className="date-day">• {shown.weekday}</span>
           </div>
-          <div>
-            <dt>Fajr</dt>
-            <dd>{shown.fajr}</dd>
+          <div className="ramadan-day-badge">
+            <BsFillMoonStarsFill size={11} className="moon-star-icon" />
+            <span>Day {shown.day}</span>
           </div>
-          <div className={highlight === 'iftar' ? 'next' : ''}>
-            <dt>Iftar</dt>
-            <dd>{shown.iftar}</dd>
+        </div>
+
+        <div className="schedule-timings-grid">
+          <div className="timing-slot slot-sehri">
+            <div className="slot-label-group">
+              <span className="slot-indicator dot-sehri" />
+              <span className="slot-name">Sehri Ends</span>
+            </div>
+            <span className="slot-time">{shown.sehri}</span>
           </div>
-        </dl>
+
+          <div className="timing-slot slot-fajar">
+            <div className="slot-label-group">
+              <span className="slot-indicator dot-fajar" />
+              <span className="slot-name">Fajr Azan</span>
+            </div>
+            <span className="slot-time">{shown.fajr}</span>
+          </div>
+
+          <div className="timing-slot slot-ifter">
+            <div className="slot-label-group">
+              <span className="slot-indicator dot-ifter" />
+              <span className="slot-name">Iftar Time</span>
+            </div>
+            <span className="slot-time highlight-ifter">{shown.iftar}</span>
+          </div>
+        </div>
 
         {next && (
-          <p className="countdown" aria-live="off">
-            {countdownLabel} <strong>{formatCountdown(msLeft)}</strong>
-          </p>
+          <div className="schedule-countdown-row">
+            <span className="countdown-label">{countdownLabel}</span>
+            <span className="countdown-value">{formatCountdown(msLeft)}</span>
+          </div>
         )}
       </div>
-    </header>
+    </div>
   );
 };
 

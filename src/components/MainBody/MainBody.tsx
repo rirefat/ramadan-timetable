@@ -12,23 +12,34 @@ interface MainBodyProps {
 
 const ASHRAS: Ashra[] = ['rahmat', 'magfirat', 'najat'];
 
-// On wide screens the timetable sits on the left and the district picker + duas
-// stick on the right. On narrow screens .side becomes display: contents so the
-// picker can move above the timetable without being rendered twice.
 const MainBody: React.FC<MainBodyProps> = ({ schedule, duas, todayIso }) => {
   return (
-    <main className="main-body">
-      <div className="timetables">
+    <div className='main-body'>
+      <div className="left-section">
+        {/* Shown above the timetable on small screens only (see .location-single-column) */}
+        <div className="location-single-column">
+          <AreaSection />
+        </div>
         {ASHRAS.map((ashra) => (
-          <AshraSection key={ashra} ashra={ashra} days={schedule.filter((d) => d.ashra === ashra)} todayIso={todayIso} />
+          <AshraSection
+            key={ashra}
+            ashra={ashra}
+            days={schedule.filter((d) => d.ashra === ashra)}
+            todayIso={todayIso}
+          />
         ))}
       </div>
 
-      <aside className="side">
-        <AreaSection />
-        <DuaSection duas={duas} />
-      </aside>
-    </main>
+      <div className="right-section">
+        <div className="location-double-column">
+          <AreaSection />
+        </div>
+
+        <div className="doa-section">
+          <DuaSection duas={duas} />
+        </div>
+      </div>
+    </div>
   );
 };
 
