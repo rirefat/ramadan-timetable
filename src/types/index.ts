@@ -5,6 +5,7 @@ export interface ScheduleDay {
   ashra: Ashra;
   isoDate: string; // "2027-02-09"
   dateLabel: string; // "9 February 2027"
+  hijriDate: string; // "1 Ramadan 1448"
   weekday: string; // "Tuesday"
   sehri: string; // "5:18 AM"
   fajr: string; // "5:21 AM"

@@ -5,7 +5,7 @@ import { BsFillMoonStarsFill } from 'react-icons/bs';
 import { District } from '@/data/districtsData';
 import { ScheduleDay } from '@/types';
 import { useNow } from '@/hooks/useNow';
-import { dhakaClock, dhakaDateKey } from '@/utils/dhakaTime';
+import { dhakaClock, dhakaDateKey, dhakaDateLabel, dhakaHijriDate, dhakaWeekday } from '@/utils/dhakaTime';
 import { countdownLabel, countdownParts, findNextEvent, getFastProgress } from '@/utils/nextEvent';
 import { shareTodaySchedule } from '@/utils/shareSchedule';
 import CelestialCanvas from '@/components/Animations/CelestialCanvas';
@@ -57,6 +57,12 @@ const TopBanner: React.FC<TopBannerProps> = ({ schedule, district }) => {
   let badge = 'Day 1 Preview';
   if (today) badge = `Ramadan ${today.day}`;
   else if (after) badge = 'Ramadan Ended';
+
+  // Always show today's live Gregorian & Hijri date in Dhaka time; during Ramadan
+  // lock the Hijri date to the official Islamic Foundation schedule day.
+  const currentDateLabel = now ? dhakaDateLabel(now) : '\u00a0';
+  const currentWeekday = now ? dhakaWeekday(now) : '';
+  const currentHijriDate = today ? today.hijriDate : now ? dhakaHijriDate(now) : '\u00a0';
 
   const fastProgress = getFastProgress(shown, now ? now.getTime() : null);
 
@@ -136,12 +142,12 @@ const TopBanner: React.FC<TopBannerProps> = ({ schedule, district }) => {
 
         <div className="schedule-date-row">
           <div className="date-info">
-            <span className="date-main">{shown.dateLabel}</span>
-            <span className="date-day">• {shown.weekday}</span>
+            <span className="date-main">{currentDateLabel}</span>
+            {currentWeekday && <span className="date-day">• {currentWeekday}</span>}
           </div>
-          <div className="ramadan-day-badge">
-            <BsFillMoonStarsFill size={11} className="moon-star-icon" />
-            <span>Day {shown.day}</span>
+          <div className="ramadan-day-badge" title={currentHijriDate.trim() ? `Hijri date: ${currentHijriDate} AH` : undefined}>
+            <BsFillMoonStarsFill size={11} className="moon-star-icon" aria-hidden="true" />
+            <span>{currentHijriDate}</span>
           </div>
         </div>
 

@@ -67,7 +67,7 @@ than introduce a new look.
   _Notes:_ check the calculated times against the Islamic Foundation's published
   prayer times before shipping.
 
-- [ ] **11. Hijri date** · S
+- [x] **11. Hijri date** · S
   "12 Ramadan 1448" in the card, maybe with the Bangla calendar date (বঙ্গাব্দ)
   as well.
 

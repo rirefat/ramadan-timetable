@@ -9,6 +9,7 @@ import { Ashra, ScheduleDay } from '@/types';
 // every minute value is as published.
 
 export const FIRST_DAY = '2027-02-09';
+export const HIJRI_YEAR = 1448;
 
 // [sehri, fajr, iftar] per day. Sehri and Fajr are AM, Iftar is PM.
 type DayTimes = readonly [string, string, string];
@@ -548,6 +549,7 @@ export function getScheduleForDistrict(districtId: string): ScheduleDay[] {
       ashra: ASHRAS[Math.floor(i / 10)],
       isoDate: date.toISOString().slice(0, 10),
       dateLabel: dateLabelFmt.format(date),
+      hijriDate: `${i + 1} Ramadan ${HIJRI_YEAR}`,
       weekday: weekdayFmt.format(date),
       sehri: `${sehri} AM`,
       fajr: `${fajr} AM`,

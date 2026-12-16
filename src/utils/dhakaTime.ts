@@ -3,12 +3,32 @@
 // Bangladesh is UTC+6 and has no daylight saving.
 
 const DHAKA_UTC_OFFSET_HOURS = 6;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 const dateKeyFmt = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Asia/Dhaka',
   year: 'numeric',
   month: '2-digit',
   day: '2-digit',
+});
+
+const dateLabelFmt = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Dhaka',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
+const weekdayFmt = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Dhaka',
+  weekday: 'long',
+});
+
+const hijriFmt = new Intl.DateTimeFormat('en-GB-u-ca-islamic-umalqura', {
+  timeZone: 'Asia/Dhaka',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
 });
 
 const clockFmt = new Intl.DateTimeFormat('en-US', {
@@ -21,6 +41,29 @@ const clockFmt = new Intl.DateTimeFormat('en-US', {
 /** "2027-02-09" for the given moment, in Dhaka. */
 export function dhakaDateKey(date: Date): string {
   return dateKeyFmt.format(date);
+}
+
+/** "16 December 2026" for the given moment, in Dhaka. */
+export function dhakaDateLabel(date: Date): string {
+  return dateLabelFmt.format(date);
+}
+
+/** "Wednesday" for the given moment, in Dhaka. */
+export function dhakaWeekday(date: Date): string {
+  return weekdayFmt.format(date);
+}
+
+/**
+ * Current Hijri date in Bangladesh (e.g. "6 Rajab 1448"), in Dhaka time.
+ * Shifted by -1 day from Umm al-Qura to align with Bangladesh's local crescent sighting.
+ */
+export function dhakaHijriDate(date: Date): string {
+  const shifted = new Date(date.getTime() - DAY_MS);
+  const parts = hijriFmt.formatToParts(shifted);
+  const day = parts.find((p) => p.type === 'day')?.value ?? '';
+  const month = parts.find((p) => p.type === 'month')?.value ?? '';
+  const year = parts.find((p) => p.type === 'year')?.value ?? '';
+  return day && month && year ? `${day} ${month} ${year}` : '';
 }
 
 /** "8:41:07 PM" in Dhaka. */

@@ -25,7 +25,7 @@ export function formatScheduleShareText(day: ScheduleDay, district: District, ur
     '',
     `📍 ${district.name} (${district.bnName})`,
     `📅 ${day.weekday}, ${day.dateLabel}`,
-    `✨ ${day.day} Ramadan 1448 AH • ${ASHRA_LABELS[day.ashra]}`,
+    `✨ ${day.hijriDate} AH • ${ASHRA_LABELS[day.ashra]}`,
     '',
     DIVIDER,
     `🌙  ${day.sehri}  │  Sehri Ends`,

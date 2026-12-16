@@ -137,7 +137,10 @@ html[data-theme='dark'] .top-right-card .ramadan-day-badge {
   border-color: rgba(143, 152, 238, 0.25);
 }
 
-html[data-theme='dark'] .top-right-card .moon-star-icon,
+html[data-theme='dark'] .top-right-card .moon-star-icon {
+  color: var(--d-gold);
+}
+
 html[data-theme='dark'] .top-right-card .countdown-value {
   color: var(--d-primary);
 }
