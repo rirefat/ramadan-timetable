@@ -54,3 +54,38 @@ export function countdownLabel(ms: number): string {
   const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
   return [d && plural(d, 'day'), (d || h) && plural(h, 'hour'), plural(m, 'minute')].filter(Boolean).join(' ');
 }
+
+export type FastPhase = 'upcoming' | 'fasting' | 'completed';
+
+export interface FastProgress {
+  phase: FastPhase;
+  /** Smooth 0–100 progress value for `<progress value>`. */
+  percent: number;
+  /** Integer 0–100 for display; capped at 99% until exact Iftar so 100% never appears early. */
+  displayPercent: number;
+  /** Formatted total fast length, e.g. "12h 34m". */
+  durationLabel: string;
+}
+
+/**
+ * Computes how much of `day`'s fast (Sehri end -> Iftar) has elapsed at `nowMs` in Dhaka time.
+ */
+export function getFastProgress(day: ScheduleDay, nowMs: number | null): FastProgress {
+  const sehriAt = dhakaTimeToEpoch(day.isoDate, day.sehri);
+  const iftarAt = dhakaTimeToEpoch(day.isoDate, day.iftar);
+  const totalMs = Math.max(1, iftarAt - sehriAt);
+  const totalMinutes = Math.round(totalMs / 60_000);
+  const durationLabel = `${Math.floor(totalMinutes / 60)}h ${pad(totalMinutes % 60)}m`;
+
+  if (nowMs === null || nowMs < sehriAt) {
+    return { phase: 'upcoming', percent: 0, displayPercent: 0, durationLabel };
+  }
+  if (nowMs >= iftarAt) {
+    return { phase: 'completed', percent: 100, displayPercent: 100, durationLabel };
+  }
+
+  const rawPercent = ((nowMs - sehriAt) / totalMs) * 100;
+  const percent = Math.min(99.9, Math.max(0, rawPercent));
+  const displayPercent = Math.min(99, Math.floor(percent));
+  return { phase: 'fasting', percent, displayPercent, durationLabel };
+}

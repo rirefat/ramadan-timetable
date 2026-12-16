@@ -1,12 +1,12 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { BsFillMoonStarsFill } from 'react-icons/bs';
 import { District } from '@/data/districtsData';
 import { ScheduleDay } from '@/types';
 import { useNow } from '@/hooks/useNow';
 import { dhakaClock, dhakaDateKey } from '@/utils/dhakaTime';
-import { countdownLabel, countdownParts, findNextEvent } from '@/utils/nextEvent';
+import { countdownLabel, countdownParts, findNextEvent, getFastProgress } from '@/utils/nextEvent';
 import { shareTodaySchedule } from '@/utils/shareSchedule';
 import CelestialCanvas from '@/components/Animations/CelestialCanvas';
 
@@ -21,6 +21,7 @@ interface TopBannerProps {
 
 const TopBanner: React.FC<TopBannerProps> = ({ schedule, district }) => {
   const now = useNow();
+  const fastProgressId = useId();
   const [shareState, setShareState] = useState<ShareVisualState>('idle');
   const [statusText, setStatusText] = useState('');
   const timerRef = useRef<number | null>(null);
@@ -56,6 +57,20 @@ const TopBanner: React.FC<TopBannerProps> = ({ schedule, district }) => {
   let badge = 'Day 1 Preview';
   if (today) badge = `Ramadan ${today.day}`;
   else if (after) badge = 'Ramadan Ended';
+
+  const fastProgress = getFastProgress(shown, now ? now.getTime() : null);
+
+  let fastLabel = `Day ${shown.day} fast`;
+  if (today) {
+    if (fastProgress.phase === 'fasting') fastLabel = 'Fasting progress';
+    else if (fastProgress.phase === 'completed') fastLabel = 'Fast completed';
+    else fastLabel = "Today's fast";
+  }
+
+  const fastSummary =
+    fastProgress.phase === 'upcoming'
+      ? fastProgress.durationLabel
+      : `${fastProgress.displayPercent}% · ${fastProgress.durationLabel}`;
 
   const announceShare = (state: Exclude<ShareVisualState, 'idle'>, baseMessage: string) => {
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
@@ -158,23 +173,43 @@ const TopBanner: React.FC<TopBannerProps> = ({ schedule, district }) => {
 
         {/* Rendered with a placeholder before the clock starts, so the card (the
             largest element on the page) doesn't change height after loading. */}
-        {(!now || next) && (
-          <div className="schedule-countdown-row">
-            <span className="countdown-label">{next ? eventLabel : 'Next'}</span>
-            {next ? (
-              <span className="countdown-value" role="timer" aria-label={countdownLabel(msLeft)}>
-                {countdownParts(msLeft).map((part) => (
-                  <span key={part.unit ?? 'clock'} className="countdown-part">
-                    {part.value}
-                    {part.unit && <small className="countdown-unit">{part.unit}</small>}
-                  </span>
-                ))}
+        <div className={`schedule-countdown-row${fastProgress.phase === 'completed' ? ' is-completed' : ''}`}>
+          {(!now || next) && (
+            <div className="countdown-top-line">
+              <span className="countdown-label">{next ? eventLabel : 'Next'}</span>
+              {next ? (
+                <span className="countdown-value" role="timer" aria-label={countdownLabel(msLeft)}>
+                  {countdownParts(msLeft).map((part) => (
+                    <span key={part.unit ?? 'clock'} className="countdown-part">
+                      {part.value}
+                      {part.unit && <small className="countdown-unit">{part.unit}</small>}
+                    </span>
+                  ))}
+                </span>
+              ) : (
+                <span className="countdown-value">--</span>
+              )}
+            </div>
+          )}
+
+          <div className="fast-progress-block">
+            <div className="fast-progress-meta">
+              <label htmlFor={fastProgressId} className="fast-progress-label">
+                {fastLabel}
+              </label>
+              <span className="fast-progress-pct" data-phase={fastProgress.phase}>
+                {fastSummary}
               </span>
-            ) : (
-              <span className="countdown-value">--</span>
-            )}
+            </div>
+            <progress
+              id={fastProgressId}
+              className="fast-progress-bar"
+              max={100}
+              value={fastProgress.percent}
+              data-phase={fastProgress.phase}
+            />
           </div>
-        )}
+        </div>
 
         <div className="schedule-card-footer">
           <div className="schedule-district-pill">

@@ -48,7 +48,7 @@ than introduce a new look.
   After one visit the timetable works without internet, and it can be added to the
   home screen. Matters at 4 AM on patchy mobile data. Also unlocks #6.
 
-- [ ] **8. Fasting progress bar** · S
+- [x] **8. Fasting progress bar** · S
   A thin bar in the card showing how much of today's fast has passed
   (Sehri → Iftar), next to the countdown.
 

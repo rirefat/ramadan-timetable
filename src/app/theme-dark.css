@@ -146,6 +146,32 @@ html[data-theme='dark'] .top-right-card .countdown-unit {
   color: var(--d-faint);
 }
 
+html[data-theme='dark'] .top-right-card .fast-progress-label {
+  color: var(--d-muted);
+}
+
+html[data-theme='dark'] .top-right-card .fast-progress-pct {
+  color: var(--d-text);
+}
+
+html[data-theme='dark'] .top-right-card .fast-progress-pct[data-phase='fasting'] {
+  color: var(--d-gold);
+}
+
+html[data-theme='dark'] .top-right-card .fast-progress-pct[data-phase='completed'] {
+  color: var(--d-green);
+}
+
+html[data-theme='dark'] .top-right-card .fast-progress-bar {
+  --progress-bar-track: rgba(148, 160, 255, 0.14);
+  --progress-bar-fill: linear-gradient(90deg, var(--d-primary) 0%, var(--d-gold) 100%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme='dark'] .top-right-card .fast-progress-bar[data-phase='completed'] {
+  --progress-bar-fill: linear-gradient(90deg, #34d399 0%, var(--d-gold) 100%);
+}
+
 html[data-theme='dark'] .top-right-card .timing-slot {
   background: rgba(255, 255, 255, 0.03);
   border-color: var(--d-border);
